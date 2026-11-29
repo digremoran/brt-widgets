@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Photon's Division of Labor: Mechanic &amp; Communicator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #070b14;
+      color: #e2e8f0;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom subtle range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e293b;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+    }
+    input[type="range"].amber-slider::-webkit-slider-thumb {
+      background: #f59e0b;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#070b14] text-slate-200 selection:bg-cyan-500/30">
+
+  <!-- Top Header & Mode Switcher -->
+  <header class="border-b border-slate-800/90 bg-slate-950/90 sticky top-0 z-20 px-4 py-3 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24]"></span>
+          <h1 class="text-base sm:text-xl font-bold tracking-tight text-white">
+            The Photon’s Division of Labor:
+            <span class="text-amber-400">Mechanic</span> &amp; <span class="text-cyan-400">Communicator</span>
+          </h1>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+          Magnetism (<span class="text-amber-400 font-mono-tech">B</span>) sets geometry, tension &amp; steering (<span class="font-mono-tech text-slate-300">P<sub>B</sub> = 0</span>) · Electricity (<span class="text-cyan-400 font-mono-tech">E</span>) delivers impulse &amp; energy transfer (<span class="font-mono-tech text-slate-300">P<sub>E</sub> ≠ 0</span>)
+        </p>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div class="flex flex-wrap items-center gap-2 bg-slate-900/90 p-1.5 rounded-xl border border-slate-800">
+        <button id="tab-photon" type="button"
+          class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm">
+          1. Free-Space Photon (Maxwell Quadrature)
+        </button>
+        <button id="tab-reconnection" type="button"
+          class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-slate-200 border border-transparent">
+          2. Reconnection Boundary Layer (WVU Handover)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- Left/Center Interactive Viewport -->
+    <section class="lg:col-span-8 flex flex-col gap-3">
+      <div class="glass-panel rounded-2xl overflow-hidden relative flex flex-col shadow-2xl border border-slate-800">
+
+        <!-- Canvas Top Overlay Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-900/75 border-b border-slate-800/80 text-xs">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="flex items-center gap-1.5 text-cyan-300 font-medium">
+              <span class="w-2.5 h-2.5 rounded-sm bg-cyan-400"></span>
+              Electric Field <strong>E</strong> (Communicator)
+            </span>
+            <span class="flex items-center gap-1.5 text-amber-300 font-medium">
+              <span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span>
+              Magnetic Field <strong>B</strong> (Mechanic)
+            </span>
+            <span id="legend-third" class="flex items-center gap-1.5 text-emerald-300 font-medium">
+              <span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>
+              Poynting Propagation <strong>S = E × B</strong>
+            </span>
+          </div>
+
+          <!-- Camera / Action Quick Pills -->
+          <div id="photon-camera-presets" class="flex flex-wrap items-center gap-1.5">
+            <button data-preset="iso" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">3D Iso</button>
+            <button data-preset="axial" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">End-On (90°)</button>
+            <button data-preset="side" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Side E-Plane</button>
+            <button data-preset="top" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Top B-Plane</button>
+          </div>
+          <div id="recon-quick-badge" class="hidden text-[11px] font-mono-tech text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-md">
+            X-Line Separatrix · Lower-Hybrid Drift Ripples
+          </div>
+        </div>
+
+        <!-- Responsive Canvas Container -->
+        <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[460px] lg:h-[510px] bg-[#060911]">
+          <canvas id="simCanvas"></canvas>
+
+          <!-- Bottom-left interaction hint -->
+          <div id="canvas-hint" class="pointer-events-none absolute bottom-3 left-3 px-3 py-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[11px] text-slate-400">
+            Drag to orbit 3D frame · Scroll/pinch to zoom · Inspect Probe Electron forces
+          </div>
+
+          <!-- Top-right equation callout -->
+          <div id="equation-badge" class="pointer-events-none absolute top-3 right-3 px-3 py-2 rounded-xl bg-slate-950/85 border border-slate-800/90 text-right font-mono-tech text-[11px] leading-relaxed">
+            <div class="text-cyan-300">∇ × E = −∂B/∂t</div>
+            <div class="text-amber-300">∇ × B = μ₀ε₀ ∂E/∂t</div>
+            <div class="text-slate-400 mt-0.5">F = q(E + v × B)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Explanatory Strip -->
+      <div class="glass-panel rounded-2xl p-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+        <div class="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20">
+          <div class="font-semibold text-amber-300 flex items-center gap-2 mb-1">
+            <span>⚙ Magnetism (B): The Mechanic</span>
+          </div>
+          <p id="mechanic-desc" class="text-slate-300 leading-relaxed text-xs">
+            Acts strictly perpendicular to charge velocity (<span class="font-mono-tech text-amber-200">F<sub>B</sub> = q(v × B)</span>). It curves trajectories, holds structural field tension, and sets the orthogonal frame—yet performs <strong>zero direct mechanical work</strong> (<span class="font-mono-tech text-amber-200">F<sub>B</sub> · v = 0</span>).
+          </p>
+        </div>
+        <div class="p-3 rounded-xl bg-cyan-500/5 border border-cyan-500/20">
+          <div class="font-semibold text-cyan-300 flex items-center gap-2 mb-1">
+            <span>⚡ Electricity (E): The Communicator</span>
+          </div>
+          <p id="communicator-desc" class="text-slate-300 leading-relaxed text-xs">
+            Pushes directly along the oscillation axis (<span class="font-mono-tech text-cyan-200">F<sub>E</sub> = qE</span>), delivering real impulse and transferring kinetic energy into matter (<span class="font-mono-tech text-cyan-200">P<sub>E</sub> = F<sub>E</sub> · v ≠ 0</span>) in locked 90° quadrature with <strong>B</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Control Deck & Live Telemetry -->
+    <aside class="lg:col-span-4 flex flex-col gap-3">
+
+      <!-- Mode 1 Controls: Free-Space Photon -->
+      <div id="controls-photon" class="glass-panel rounded-2xl p-4 flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <h2 class="text-sm font-bold text-white uppercase tracking-wider">Photon Controls</h2>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-play-pause" type="button"
+              class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-semibold transition">
+              Pause
+            </button>
+            <button id="btn-step" type="button"
+              class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition">
+              Step +15°
+            </button>
+          </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="space-y-3 text-xs">
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="slider-freq" class="text-slate-300 font-medium">Wave Frequency (ω)</label>
+              <span id="val-freq" class="font-mono-tech text-cyan-300">1.00 Hz</span>
+            </div>
+            <input id="slider-freq" type="range" min="0.2" max="2.5" step="0.05" value="1.0" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="slider-amp" class="text-slate-300 font-medium">Field Amplitude (E₀, cB₀)</label>
+              <span id="val-amp" class="font-mono-tech text-amber-300">1.00×</span>
+            </div>
+            <input id="slider-amp" type="range" min="0.4" max="1.5" step="0.05" value="1.0" class="w-full amber-slider" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="slider-probe-z" class="text-slate-300 font-medium">Probe Electron Position (z)</label>
+              <span id="val-probe-z" class="font-mono-tech text-emerald-300">z = 0.00 λ</span>
+            </div>
+            <input id="slider-probe-z" type="range" min="-1.5" max="1.5" step="0.02" value="0.0" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Feature Toggles -->
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="toggle-probe" type="button"
+            class="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-semibold text-left transition">
+            ✓ Probe Electron Forces
+          </button>
+          <button id="toggle-curl" type="button"
+            class="p-2.5 rounded-xl bg-purple-500/20 text-purple-300 border border-purple-500/40 text-xs font-semibold text-left transition">
+            ✓ Maxwell Curl Loops
+          </button>
+        </div>
+
+        <!-- Live Telemetry Readouts -->
+        <div class="bg-slate-950/90 rounded-xl p-3.5 border border-slate-800 space-y-2.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+            <span>Live Quadrature Telemetry</span>
+            <span class="text-emerald-400 font-mono-tech">u_E = u_B (50/50)</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 font-mono-tech text-xs">
+            <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800">
+              <div class="text-[10px] text-slate-400">Electric Density u_E</div>
+              <div id="tel-ue" class="text-cyan-300 font-semibold mt-0.5">0.500</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800">
+              <div class="text-[10px] text-slate-400">Magnetic Density u_B</div>
+              <div id="tel-ub" class="text-amber-300 font-semibold mt-0.5">0.500</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900/90 border border-amber-500/30">
+              <div class="text-[10px] text-amber-300/80">Work by B (F_B · v)</div>
+              <div id="tel-pb" class="text-amber-400 font-bold mt-0.5">0.000 W</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900/90 border border-cyan-500/30">
+              <div class="text-[10px] text-cyan-300/80">Power by E (F_E · v)</div>
+              <div id="tel-pe" class="text-cyan-300 font-bold mt-0.5">+0.420 W</div>
+            </div>
+          </div>
+
+          <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-800/80 flex justify-between font-mono-tech">
+            <span>Curl Coupling:</span>
+            <span id="tel-curl" class="text-purple-300">∂B/∂t ⇄ −∇×E</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode 2 Controls: Reconnection Boundary Layer (WVU Handover) -->
+      <div id="controls-reconnection" class="hidden glass-panel rounded-2xl p-4 flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <h2 class="text-sm font-bold text-white uppercase tracking-wider">Reconnection Controls</h2>
+          <button id="btn-snap-pulse" type="button"
+            class="px-3 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 text-amber-300 border border-amber-500/50 text-xs font-semibold shadow-[0_0_12px_rgba(245,158,11,0.25)] transition">
+            ⚡ Trigger Snap Pulse
+          </button>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="slider-inflow" class="text-slate-300 font-medium">Magnetic Inflow / Shear</label>
+              <span id="val-inflow" class="font-mono-tech text-amber-300">1.00×</span>
+            </div>
+            <input id="slider-inflow" type="range" min="0.3" max="2.0" step="0.05" value="1.0" class="w-full amber-slider" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="slider-sharpness" class="text-slate-300 font-medium">Boundary Gradient Sharpness</label>
+              <span id="val-sharpness" class="font-mono-tech text-cyan-300">High (LH Drift)</span>
+            </div>
+            <input id="slider-sharpness" type="range" min="0.2" max="1.0" step="0.05" value="0.85" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <label for="slider-electron-count" class="text-slate-300 font-medium">Plasma Probe Electrons</label>
+              <span id="val-electron-count" class="font-mono-tech text-emerald-300">28 particles</span>
+            </div>
+            <input id="slider-electron-count" type="range" min="8" max="50" step="2" value="28" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Energy Handover Partition Meter -->
+        <div class="bg-slate-950/90 rounded-xl p-3.5 border border-slate-800 space-y-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            WVU Boundary Energy Handover Pipeline
+          </div>
+
+          <!-- Stacked Partition Bar -->
+          <div class="w-full h-4 rounded-full bg-slate-900 overflow-hidden flex border border-slate-700">
+            <div id="bar-mag" class="bg-amber-400 transition-all duration-150" style="width: 55%" title="Stored Magnetic Tension"></div>
+            <div id="bar-lh" class="bg-cyan-400 transition-all duration-150" style="width: 25%" title="Lower-Hybrid Electric Ripples"></div>
+            <div id="bar-kin" class="bg-emerald-400 transition-all duration-150" style="width: 20%" title="Electron Kinetic Energy"></div>
+          </div>
+
+          <div class="space-y-1.5 font-mono-tech text-xs">
+            <div class="flex justify-between items-center">
+              <span class="text-amber-300 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span> 1. Magnetic Tension (B)
+              </span>
+              <span id="pct-mag" class="text-amber-300 font-semibold">55%</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-cyan-300 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span> 2. Lower-Hybrid Ripples (E_LH)
+              </span>
+              <span id="pct-lh" class="text-cyan-300 font-semibold">25%</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-emerald-300 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> 3. Electron Energization (K_e)
+              </span>
+              <span id="pct-kin" class="text-emerald-300 font-semibold">20%</span>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-400 leading-relaxed pt-1 border-t border-slate-800/80">
+            Opposing <span class="text-amber-300">B</span> lines pinch at the X-line boundary, spawning high-frequency <span class="text-cyan-300">lower-hybrid drift waves</span> whose electric ripples surf and accelerate electrons outward along the exhaust jets.
+          </p>
+        </div>
+      </div>
+
+      <!-- Compact Reference Card -->
+      <div class="glass-panel rounded-2xl p-3.5 text-xs text-slate-400 space-y-1.5 border border-slate-800/80">
+        <div class="font-semibold text-slate-200">Why Both Experiments Agree</div>
+        <p class="leading-relaxed text-[11px]">
+          Whether cruising through empty space as a photon or snapping inside a laboratory plasma chamber (Yadav et al., <em>PRL</em> 2026), <strong>B</strong> organizes the geometry while <strong>E</strong> executes the energy transfer across boundaries.
+        </p>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      // =========================================================
+      // STATE & DOM REFERENCES
+      // =========================================================
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const wrapper = document.getElementById('canvas-wrapper');
+
+      let mode = 'photon'; // 'photon' | 'reconnection'
+      let isPlaying = true;
+      let phase = 0;
+      let lastTime = performance.now();
+
+      // Mode 1 (Photon 3D) State
+      const cam = {
+        yaw: -0.62,
+        pitch: 0.34,
+        zoom: 1.0,
+        targetYaw: -0.62,
+        targetPitch: 0.34,
+        targetZoom: 1.0,
+        isDragging: false,
+        lastX: 0,
+        lastY: 0
+      };
+
+      const photonCfg = {
+        freq: 1.0,
+        amp: 1.0,
+        probeZ: 0.0, // in wavelengths [-1.5, 1.5]
+        showProbe: true,
+        showCurl: true
+      };
+
+      // Mode 2 (WVU Reconnection) State
+      const reconCfg = {
+        inflow: 1.0,
+        sharpness: 0.85,
+        electronCount: 28,
+        snapPulse: 0.0 // decays after trigger
+      };
+
+      let electrons = [];
+
+      function initElectrons(count) {
+        electrons = [];
+        for (let i = 0; i < count; i++) {
+          electrons.push(spawnElectron(true));
+        }
+      }
+
+      function spawnElectron(randomSpread = false) {
+        // Electrons drift inward from top/bottom magnetic domains toward the X-line boundary layer (y ~ 0),
+        // get caught by lower-hybrid electric drift waves, and accelerate out along +/- x exhaust jets.
+        const sideY = Math.random() < 0.5 ? -1 : 1;
+        const x = randomSpread ? (Math.random() * 2 - 1) * 0.85 : (Math.random() * 2 - 1) * 0.45;
+        const y = randomSpread ? sideY * (0.04 + Math.random() * 0.78) : sideY * (0.65 + Math.random() * 0.25);
+        return {
+          x,
+          y,
+          vx: (x >= 0 ? 1 : -1) * 0.05,
+          vy: -sideY * 0.12,
+          energy: 0.15, // normalized kinetic energy [0..1]
+          trail: []
+        };
+      }
+
+      initElectrons(reconCfg.electronCount);
+
+      // =========================================================
+      // UI WIRING
+      // =========================================================
+      const tabPhoton = document.getElementById('tab-photon');
+      const tabRecon = document.getElementById('tab-reconnection');
+      const controlsPhoton = document.getElementById('controls-photon');
+      const controlsRecon = document.getElementById('controls-reconnection');
+      const cameraPresets = document.getElementById('photon-camera-presets');
+      const reconBadge = document.getElementById('recon-quick-badge');
+      const legendThird = document.getElementById('legend-third');
+      const canvasHint = document.getElementById('canvas-hint');
+      const eqBadge = document.getElementById('equation-badge');
+      const mechDesc = document.getElementById('mechanic-desc');
+      const commDesc = document.getElementById('communicator-desc');
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        if (mode === 'photon') {
+          tabPhoton.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm';
+          tabRecon.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-slate-200 border border-transparent';
+          controlsPhoton.classList.remove('hidden');
+          controlsRecon.classList.add('hidden');
+          cameraPresets.classList.remove('hidden');
+          reconBadge.classList.add('hidden');
+          legendThird.innerHTML = '<span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span> Poynting Propagation <strong>S = E × B</strong>';
+          canvasHint.textContent = 'Drag to orbit 3D frame · Scroll/pinch to zoom · Inspect Probe Electron forces';
+          eqBadge.innerHTML = `
+            <div class="text-cyan-300">∇ × E = −∂B/∂t</div>
+            <div class="text-amber-300">∇ × B = μ₀ε₀ ∂E/∂t</div>
+            <div class="text-slate-400 mt-0.5">F = q(E + v × B)</div>
+          `;
+          mechDesc.innerHTML = 'Acts strictly perpendicular to charge velocity (<span class="font-mono-tech text-amber-200">F<sub>B</sub> = q(v × B)</span>). It curves trajectories, holds structural field tension, and sets the orthogonal frame—yet performs <strong>zero direct mechanical work</strong> (<span class="font-mono-tech text-amber-200">F<sub>B</sub> · v = 0</span>).';
+          commDesc.innerHTML = 'Pushes directly along the oscillation axis (<span class="font-mono-tech text-cyan-200">F<sub>E</sub> = qE</span>), delivering real impulse and transferring kinetic energy into matter (<span class="font-mono-tech text-cyan-200">P<sub>E</sub> = F<sub>E</sub> · v ≠ 0</span>) in locked 90° quadrature with <strong>B</strong>.';
+        } else {
+          tabRecon.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm';
+          tabPhoton.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-slate-200 border border-transparent';
+          controlsRecon.classList.remove('hidden');
+          controlsPhoton.classList.add('hidden');
+          cameraPresets.classList.add('hidden');
+          reconBadge.classList.remove('hidden');
+          legendThird.innerHTML = '<span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span> Energized Electrons <strong>(K<sub>e</sub>)</strong>';
+          canvasHint.textContent = 'Click anywhere on the boundary layer to trigger a localized reconnection snap pulse';
+          eqBadge.innerHTML = `
+            <div class="text-amber-300">B-Topology Snap @ X-Line</div>
+            <div class="text-cyan-300">Lower-Hybrid Drift Waves (E_LH)</div>
+            <div class="text-emerald-300 mt-0.5">ΔU_B → E_LH → ΔK_electron</div>
+          `;
+          mechDesc.innerHTML = 'Opposing magnetic domains press into the thin X-line separatrix, storing structural tension and snapping into a reconfigured topology while guiding electrons into the boundary layer.';
+          commDesc.innerHTML = 'Sharp density/magnetic gradients at the boundary excite <strong>lower-hybrid drift waves</strong>—oscillating electric ripples (<span class="font-mono-tech text-cyan-200">E<sub>LH</sub></span>) that surf electrons and convert magnetic tension into kinetic energy.';
+        }
+      }
+
+      tabPhoton.addEventListener('click', () => setMode('photon'));
+      tabRecon.addEventListener('click', () => setMode('reconnection'));
+
+      // Camera presets
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.getAttribute('data-preset');
+          if (p === 'iso') {
+            cam.targetYaw = -0.62;
+            cam.targetPitch = 0.34;
+          } else if (p === 'axial') {
+            cam.targetYaw = 0.0;
+            cam.targetPitch = 0.0;
+          } else if (p === 'side') {
+            cam.targetYaw = -Math.PI / 2;
+            cam.targetPitch = 0.04;
+          } else if (p === 'top') {
+            cam.targetYaw = -Math.PI / 2;
+            cam.targetPitch = Math.PI / 2 - 0.04;
+          }
+        });
+      });
+
+      // Photon controls
+      const btnPlayPause = document.getElementById('btn-play-pause');
+      const btnStep = document.getElementById('btn-step');
+      btnPlayPause.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        btnPlayPause.textContent = isPlaying ? 'Pause' : 'Play';
+      });
+      btnStep.addEventListener('click', () => {
+        isPlaying = false;
+        btnPlayPause.textContent = 'Play';
+        phase += Math.PI / 12; // +15 degrees
+      });
+
+      const sliderFreq = document.getElementById('slider-freq');
+      const valFreq = document.getElementById('val-freq');
+      sliderFreq.addEventListener('input', (e) => {
+        photonCfg.freq = parseFloat(e.target.value);
+        valFreq.textContent = photonCfg.freq.toFixed(2) + ' Hz';
+      });
+
+      const sliderAmp = document.getElementById('slider-amp');
+      const valAmp = document.getElementById('val-amp');
+      sliderAmp.addEventListener('input', (e) => {
+        photonCfg.amp = parseFloat(e.target.value);
+        valAmp.textContent = photonCfg.amp.toFixed(2) + '×';
+      });
+
+      const sliderProbeZ = document.getElementById('slider-probe-z');
+      const valProbeZ = document.getElementById('val-probe-z');
+      sliderProbeZ.addEventListener('input', (e) => {
+        photonCfg.probeZ = parseFloat(e.target.value);
+        valProbeZ.textContent = 'z = ' + photonCfg.probeZ.toFixed(2) + ' λ';
+      });
+
+      const toggleProbe = document.getElementById('toggle-probe');
+      toggleProbe.addEventListener('click', () => {
+        photonCfg.showProbe = !photonCfg.showProbe;
+        toggleProbe.textContent = (photonCfg.showProbe ? '✓ ' : '○ ') + 'Probe Electron Forces';
+        toggleProbe.className = photonCfg.showProbe
+          ? 'p-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-semibold text-left transition'
+          : 'p-2.5 rounded-xl bg-slate-900 text-slate-400 border border-slate-800 text-xs font-semibold text-left transition';
+      });
+
+      const toggleCurl = document.getElementById('toggle-curl');
+      toggleCurl.addEventListener('click', () => {
+        photonCfg.showCurl = !photonCfg.showCurl;
+        toggleCurl.textContent = (photonCfg.showCurl ? '✓ ' : '○ ') + 'Maxwell Curl Loops';
+        toggleCurl.className = photonCfg.showCurl
+          ? 'p-2.5 rounded-xl bg-purple-500/20 text-purple-300 border border-purple-500/40 text-xs font-semibold text-left transition'
+          : 'p-2.5 rounded-xl bg-slate-900 text-slate-400 border border-slate-800 text-xs font-semibold text-left transition';
+      });
+
+      // Reconnection controls
+      const btnSnapPulse = document.getElementById('btn-snap-pulse');
+      btnSnapPulse.addEventListener('click', () => {
+        reconCfg.snapPulse = 1.0;
+      });
+
+      const sliderInflow = document.getElementById('slider-inflow');
+      const valInflow = document.getElementById('val-inflow');
+      sliderInflow.addEventListener('input', (e) => {
+        reconCfg.inflow = parseFloat(e.target.value);
+        valInflow.textContent = reconCfg.inflow.toFixed(2) + '×';
+      });
+
+      const sliderSharpness = document.getElementById('slider-sharpness');
+      const valSharpness = document.getElementById('val-sharpness');
+      sliderSharpness.addEventListener('input', (e) => {
+        reconCfg.sharpness = parseFloat(e.target.value);
+        const label = reconCfg.sharpness > 0.7 ? 'High (LH Drift)' : reconCfg.sharpness > 0.4 ? 'Moderate' : 'Diffuse';
+        valSharpness.textContent = label;
+      });
+
+      const sliderElectronCount = document.getElementById('slider-electron-count');
+      const valElectronCount = document.getElementById('val-electron-count');
+      sliderElectronCount.addEventListener('input', (e) => {
+        reconCfg.electronCount = parseInt(e.target.value, 10);
+        valElectronCount.textContent = reconCfg.electronCount + ' particles';
+        initElectrons(reconCfg.electronCount);
+      });
+
+      // =========================================================
+      // POINTER / TOUCH ORBIT & INTERACTION
+      // =========================================================
+      canvas.addEventListener('pointerdown', (e) => {
+        if (mode === 'photon') {
+          cam.isDragging = true;
+          cam.lastX = e.clientX;
+          cam.lastY = e.clientY;
+        } else {
+          // Trigger snap pulse when clicking reconnection boundary
+          reconCfg.snapPulse = 1.0;
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!cam.isDragging || mode !== 'photon') return;
+        const dx = e.clientX - cam.lastX;
+        const dy = e.clientY - cam.lastY;
+        cam.lastX = e.clientX;
+        cam.lastY = e.clientY;
+        cam.targetYaw += dx * 0.0075;
+        cam.targetPitch = Math.max(-1.48, Math.min(1.48, cam.targetPitch + dy * 0.0075));
+      });
+
+      window.addEventListener('pointerup', () => {
+        cam.isDragging = false;
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        if (mode !== 'photon') return;
+        e.preventDefault();
+        cam.targetZoom = Math.max(0.55, Math.min(1.85, cam.targetZoom - e.deltaY * 0.0008));
+      }, { passive: false });
+
+      // =========================================================
+      // RESPONSIVE CANVAS SIZING
+      // =========================================================
+      let width = 800;
+      let height = 480;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resizeCanvas() {
+        const rect = wrapper.getBoundingClientRect();
+        width = Math.max(300, rect.width);
+        height = Math.max(300, rect.height);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // =========================================================
+      // 3D PROJECTION HELPERS (MODE 1)
+      // =========================================================
+      function project3D(x, y, z) {
+        // Rotate around Y (yaw)
+        const cy = Math.cos(cam.yaw);
+        const sy = Math.sin(cam.yaw);
+        const x1 = x * cy - z * sy;
+        const z1 = x * sy + z * cy;
+
+        // Rotate around X (pitch)
+        const cp = Math.cos(cam.pitch);
+        const sp = Math.sin(cam.pitch);
+        const y2 = y * cp - z1 * sp;
+        const z2 = y * sp + z1 * cp;
+
+        const fov = 560;
+        const dist = 5.2;
+        const scale = (fov / (dist + z2)) * cam.zoom * Math.min(width / 760, 1.15);
+
+        return {
+          sx: width * 0.5 + x1 * scale,
+          sy: height * 0.52 - y2 * scale,
+          depth: z2,
+          scale
+        };
+      }
+
+      function drawArrow2D(x1, y1, x2, y2, color, lineWidth = 2, headSize = 7) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 2) return;
+        const angle = Math.atan2(dy, dx);
+
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        const hs = Math.min(headSize, len * 0.45);
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - hs * Math.cos(angle - Math.PI / 6), y2 - hs * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - hs * Math.cos(angle + Math.PI / 6), y2 - hs * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // =========================================================
+      // RENDER MODE 1: FREE-SPACE PHOTON (MAXWELL QUADRATURE)
+      // =========================================================
+      function renderPhotonMode() {
+        // Smooth camera interpolation
+        cam.yaw += (cam.targetYaw - cam.yaw) * 0.14;
+        cam.pitch += (cam.targetPitch - cam.pitch) * 0.14;
+        cam.zoom += (cam.targetZoom - cam.zoom) * 0.14;
+
+        // Subtle background grid
+        ctx.fillStyle = '#060911';
+        ctx.fillRect(0, 0, width, height);
+
+        // Draw subtle radial glow behind center
+        const grad = ctx.createRadialGradient(width * 0.5, height * 0.52, 10, width * 0.5, height * 0.52, width * 0.48);
+        grad.addColorStop(0, 'rgba(14, 165, 233, 0.08)');
+        grad.addColorStop(0.5, 'rgba(245, 158, 11, 0.03)');
+        grad.addColorStop(1, 'rgba(6, 9, 17, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        const zHalf = 2.4; // world units along Z propagation axis
+        const k = (2 * Math.PI) / 1.45; // wavenumber
+        const ampScale = 0.88 * photonCfg.amp;
+
+        // 1. Reference orthogonal planes along Z (faint wireframes)
+        const pStart = project3D(0, 0, -zHalf);
+        const pEnd = project3D(0, 0, zHalf + 0.35);
+
+        // Z-axis propagation line (Poynting S)
+        drawArrow2D(pStart.sx, pStart.sy, pEnd.sx, pEnd.sy, 'rgba(52, 211, 153, 0.75)', 2.2, 9);
+        ctx.fillStyle = '#6ee7b7';
+        ctx.font = '600 12px "JetBrains Mono", monospace';
+        ctx.fillText('S = E × B (c)', pEnd.sx + 8, pEnd.sy + 4);
+
+        // Y-axis (E) and X-axis (B) indicators at origin
+        const pOrigin = project3D(0, 0, 0);
+        const pEAxis = project3D(0, 1.25, 0);
+        const pBAxis = project3D(1.25, 0, 0);
+        drawArrow2D(pOrigin.sx, pOrigin.sy, pEAxis.sx, pEAxis.sy, 'rgba(34, 211, 238, 0.45)', 1.5, 6);
+        drawArrow2D(pOrigin.sx, pOrigin.sy, pBAxis.sx, pBAxis.sy, 'rgba(251, 191, 36, 0.45)', 1.5, 6);
+        ctx.fillStyle = '#22d3ee';
+        ctx.fillText('+E (Vertical)', pEAxis.sx + 6, pEAxis.sy - 4);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('+B (Horizontal)', pBAxis.sx + 6, pBAxis.sy + 4);
+
+        // 2. Sample points along Z for E-ribbon, B-ribbon, and field vectors
+        const steps = 110;
+        const ePoints = [];
+        const bPoints = [];
+        const axisPoints = [];
+
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const z = -zHalf + t * (2 * zHalf);
+          const waveVal = Math.sin(k * z - phase);
+          const eY = waveVal * ampScale;
+          const bX = waveVal * ampScale; // In-phase in free space, orthogonal in space (90 deg geometric angle)
+
+          axisPoints.push(project3D(0, 0, z));
+          ePoints.push(project3D(0, eY, z));
+          bPoints.push(project3D(bX, 0, z));
+        }
+
+        // Fill translucent ribbons between Z-axis and wave crests
+        // B-Ribbon (Amber - Horizontal Mechanic Plane)
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          if (i === 0) ctx.moveTo(axisPoints[i].sx, axisPoints[i].sy);
+          else ctx.lineTo(axisPoints[i].sx, axisPoints[i].sy);
+        }
+        for (let i = steps; i >= 0; i--) {
+          ctx.lineTo(bPoints[i].sx, bPoints[i].sy);
+        }
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+        ctx.fill();
+
+        // E-Ribbon (Cyan - Vertical Communicator Plane)
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          if (i === 0) ctx.moveTo(axisPoints[i].sx, axisPoints[i].sy);
+          else ctx.lineTo(axisPoints[i].sx, axisPoints[i].sy);
+        }
+        for (let i = steps; i >= 0; i--) {
+          ctx.lineTo(ePoints[i].sx, ePoints[i].sy);
+        }
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.15)';
+        ctx.fill();
+
+        // Field vectors (every 4th sample)
+        for (let i = 2; i < steps; i += 4) {
+          drawArrow2D(axisPoints[i].sx, axisPoints[i].sy, bPoints[i].sx, bPoints[i].sy, 'rgba(251, 191, 36, 0.72)', 1.5, 5);
+          drawArrow2D(axisPoints[i].sx, axisPoints[i].sy, ePoints[i].sx, ePoints[i].sy, 'rgba(34, 211, 238, 0.80)', 1.5, 5);
+        }
+
+        // Crisp envelope curves
+        ctx.beginPath();
+        bPoints.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.sx, pt.sy) : ctx.lineTo(pt.sx, pt.sy)));
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ePoints.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.sx, pt.sy) : ctx.lineTo(pt.sx, pt.sy)));
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // 3. Optional Maxwell Curl Coupling Loops (Faraday & Ampere-Maxwell)
+        if (photonCfg.showCurl) {
+          const loopNodes = [-1.45, 0.0, 1.45];
+          loopNodes.forEach((zNode) => {
+            const dWave = Math.cos(k * zNode - phase);
+            if (Math.abs(dWave) < 0.12) return;
+            const r = 0.36 * photonCfg.amp;
+            const segs = 28;
+
+            // Curl E loop in YZ plane (induced by -dB/dt)
+            ctx.beginPath();
+            for (let s = 0; s <= segs; s++) {
+              const ang = (s / segs) * Math.PI * 2;
+              const py = Math.sin(ang) * r;
+              const pz = zNode + Math.cos(ang) * r * 0.75;
+              const proj = project3D(0, py, pz);
+              if (s === 0) ctx.moveTo(proj.sx, proj.sy);
+              else ctx.lineTo(proj.sx, proj.sy);
+            }
+            ctx.strokeStyle = 'rgba(192, 132, 252, 0.65)';
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([4, 3]);
+            ctx.stroke();
+
+            // Curl B loop in XZ plane (induced by +dE/dt)
+            ctx.beginPath();
+            for (let s = 0; s <= segs; s++) {
+              const ang = (s / segs) * Math.PI * 2;
+              const px = Math.sin(ang) * r;
+              const pz = zNode + Math.cos(ang) * r * 0.75;
+              const proj = project3D(px, 0, pz);
+              if (s === 0) ctx.moveTo(proj.sx, proj.sy);
+              else ctx.lineTo(proj.sx, proj.sy);
+            }
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+            ctx.stroke();
+            ctx.setLineDash([]);
+          });
+        }
+
+        // 4. Probe Electron & Real-Time Force Vectors (F_E vs F_B)
+        const probeWorldZ = photonCfg.probeZ * 1.45;
+        const localWave = Math.sin(k * probeWorldZ - phase);
+        const eField = localWave * photonCfg.amp;
+        const bField = localWave * photonCfg.amp;
+
+        // Update telemetry readouts
+        const uE = 0.5 * eField * eField;
+        const uB = 0.5 * bField * bField;
+        // Electron charge q = -1: F_E = -E (along Y), F_B = q(v x B) steers along Z/X perpendicular to v
+        const powerE = Math.abs(eField * Math.cos(k * probeWorldZ - phase)) * 0.85;
+
+        document.getElementById('tel-ue').textContent = uE.toFixed(3);
+        document.getElementById('tel-ub').textContent = uB.toFixed(3);
+        document.getElementById('tel-pb').textContent = '0.000 W (⊥ v)';
+        document.getElementById('tel-pe').textContent = (eField >= 0 ? '+' : '−') + powerE.toFixed(3) + ' W';
+
+        if (photonCfg.showProbe) {
+          // Electron oscillates slightly along Y in response to E, with instantaneous transverse velocity v_y
+          const oscY = -0.22 * eField;
+          const pElectron = project3D(0, oscY, probeWorldZ);
+
+          // Draw perpendicular slice plane at probe Z
+          const sliceSize = 0.95;
+          const c1 = project3D(-sliceSize, -sliceSize, probeWorldZ);
+          const c2 = project3D(sliceSize, -sliceSize, probeWorldZ);
+          const c3 = project3D(sliceSize, sliceSize, probeWorldZ);
+          const c4 = project3D(-sliceSize, sliceSize, probeWorldZ);
+          ctx.beginPath();
+          ctx.moveTo(c1.sx, c1.sy);
+          ctx.lineTo(c2.sx, c2.sy);
+          ctx.lineTo(c3.sx, c3.sy);
+          ctx.lineTo(c4.sx, c4.sy);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.06)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // Force vector F_E = qE (along Y axis -> delivers energy/impulse)
+          const feVec = project3D(0, oscY - eField * 0.72, probeWorldZ);
+          drawArrow2D(pElectron.sx, pElectron.sy, feVec.sx, feVec.sy, '#22d3ee', 3, 8);
+
+          // Force vector F_B = q(v x B) (acts along Z propagation axis, perpendicular to v_y -> zero work, steers/radiation pressure)
+          const fbMag = Math.abs(bField) * 0.68;
+          const fbVec = project3D(0, oscY, probeWorldZ + fbMag);
+          drawArrow2D(pElectron.sx, pElectron.sy, fbVec.sx, fbVec.sy, '#fbbf24', 3, 8);
+
+          // Electron sphere
+          ctx.beginPath();
+          ctx.arc(pElectron.sx, pElectron.sy, 7.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#10b981';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          // Vector Labels
+          ctx.font = '600 11px "JetBrains Mono", monospace';
+          if (Math.abs(eField) > 0.15) {
+            ctx.fillStyle = '#67e8f9';
+            ctx.fillText('F_E = qE (Work ≠ 0)', feVec.sx + 8, feVec.sy);
+          }
+          if (fbMag > 0.12) {
+            ctx.fillStyle = '#fde68a';
+            ctx.fillText('F_B = q(v×B) (Steers, Work = 0)', fbVec.sx + 8, fbVec.sy - 6);
+          }
+        }
+      }
+
+      // =========================================================
+      // RENDER MODE 2: WVU MAGNETIC RECONNECTION BOUNDARY LAYER
+      // =========================================================
+      function renderReconnectionMode(dt) {
+        ctx.fillStyle = '#060911';
+        ctx.fillRect(0, 0, width, height);
+
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+
+        // Decay snap pulse smoothly
+        reconCfg.snapPulse = Math.max(0, reconCfg.snapPulse - dt * 0.65);
+
+        const inflow = reconCfg.inflow + reconCfg.snapPulse * 0.9;
+        const sharp = reconCfg.sharpness;
+        const layerHalfH = (1.15 - sharp * 0.85) * 46 + 12; // sharper gradient = thinner boundary layer
+
+        // 1. Background Plasma Chamber & Sharp Boundary Layer Glow
+        const layerGrad = ctx.createLinearGradient(0, cy - layerHalfH * 2.2, 0, cy + layerHalfH * 2.2);
+        layerGrad.addColorStop(0, 'rgba(6, 9, 17, 0)');
+        layerGrad.addColorStop(0.5, `rgba(34, 211, 238, ${0.14 + sharp * 0.16 + reconCfg.snapPulse * 0.2})`);
+        layerGrad.addColorStop(1, 'rgba(6, 9, 17, 0)');
+        ctx.fillStyle = layerGrad;
+        ctx.fillRect(0, cy - layerHalfH * 2.2, width, layerHalfH * 4.4);
+
+        // Separatrix X-lines (emerald dashed boundary geometry)
+        ctx.save();
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.38)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(40, cy - height * 0.28);
+        ctx.lineTo(width - 40, cy + height * 0.28);
+        ctx.moveTo(40, cy + height * 0.28);
+        ctx.lineTo(width - 40, cy - height * 0.28);
+        ctx.stroke();
+        ctx.restore();
+
+        // 2. Magnetic Field Lines (Amber - "The Mechanic"):
+        // Hyperbolic X-point flux contours psi(x, y) = (y/a)^2 - (x/b)^2 = const
+        // Animated advection inward from top/bottom and snapping outward left/right
+        const advect = (phase * 0.22 * inflow) % 1;
+        const numLines = 7;
+
+        ctx.lineWidth = 2.0;
+        for (let i = 0; i < numLines; i++) {
+          const level = ((i + advect) / numLines); // [0..1]
+          const psi = level * level * 1.1;
+
+          // Top & Bottom inflowing field lines (pinching toward X-line)
+          [-1, 1].forEach((dirY) => {
+            ctx.beginPath();
+            const segs = 70;
+            for (let s = 0; s <= segs; s++) {
+              const u = (s / segs) * 2 - 1; // [-1..1] across width
+              const wx = u * (width * 0.45);
+              const normX = u * 1.35;
+              const wyOffset = Math.sqrt(psi + 0.18 * normX * normX) * (height * 0.34);
+              const sy = cy + dirY * wyOffset;
+              const sx = cx + wx;
+              if (s === 0) ctx.moveTo(sx, sy);
+              else ctx.lineTo(sx, sy);
+            }
+            const alpha = 0.28 + (1 - level) * 0.55;
+            ctx.strokeStyle = `rgba(251, 191, 36, ${alpha.toFixed(2)})`;
+            ctx.stroke();
+
+            // Field direction arrows (+B on top, -B on bottom -> magnetic shear!)
+            const arrowX = cx + (dirY === -1 ? -65 : 65);
+            const normArrowX = (arrowX - cx) / (width * 0.33);
+            const arrowY = cy + dirY * Math.sqrt(psi + 0.18 * normArrowX * normArrowX) * (height * 0.34);
+            const dirSign = dirY === -1 ? 1 : -1;
+            drawArrow2D(arrowX - dirSign * 10, arrowY, arrowX + dirSign * 10, arrowY, `rgba(251, 191, 36, ${alpha.toFixed(2)})`, 1.8, 6);
+          });
+
+          // Left & Right reconnected slingshot field lines snapping outward
+          [-1, 1].forEach((dirX) => {
+            ctx.beginPath();
+            const segs = 44;
+            for (let s = 0; s <= segs; s++) {
+              const v = (s / segs) * 2 - 1; // [-1..1]
+              const wy = v * (height * 0.36);
+              const normY = v * 1.25;
+              const wxOffset = Math.sqrt(psi * 0.85 + 0.24 * normY * normY) * (width * 0.36);
+              const sx = cx + dirX * wxOffset;
+              const sy = cy + wy;
+              if (s === 0) ctx.moveTo(sx, sy);
+              else ctx.lineTo(sx, sy);
+            }
+            const alpha = 0.25 + (1 - level) * 0.5;
+            ctx.strokeStyle = `rgba(245, 158, 11, ${alpha.toFixed(2)})`;
+            ctx.stroke();
+          });
+        }
+
+        // 3. Lower-Hybrid Drift Waves (Cyan Ripples - "The Communicator")
+        // Form specifically along the sharp boundary gradient around y = cy
+        const waveAmp = (8 + sharp * 18 + reconCfg.snapPulse * 14) * Math.min(1.4, inflow);
+        const waveK = 0.055 + sharp * 0.045;
+        const waveSpeed = phase * 2.8;
+
+        for (let band = -1; band <= 1; band += 2) {
+          ctx.beginPath();
+          const steps = 140;
+          for (let i = 0; i <= steps; i++) {
+            const sx = 32 + (i / steps) * (width - 64);
+            const dxCenter = (sx - cx) / (width * 0.45);
+            // Envelope peaks along the sharp boundary layer flanks
+            const envelope = Math.exp(-dxCenter * dxCenter * 1.1) * (0.35 + 0.65 * Math.abs(dxCenter));
+            const ripple = Math.sin(sx * waveK - Math.sign(sx - cx) * waveSpeed) * waveAmp * envelope;
+            const sy = cy + band * (layerHalfH * 0.55) + ripple;
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.88)';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+        }
+
+        // Electric field ripple vectors (E_LH) inside the boundary layer
+        for (let sx = 70; sx <= width - 70; sx += 34) {
+          const dxCenter = (sx - cx) / (width * 0.45);
+          const envelope = Math.exp(-dxCenter * dxCenter * 0.9);
+          const eLocal = Math.cos(sx * waveK - Math.sign(sx - cx) * waveSpeed) * envelope;
+          if (Math.abs(eLocal) > 0.2) {
+            const vecLen = eLocal * (14 + sharp * 14);
+            drawArrow2D(sx, cy, sx + vecLen, cy - vecLen * 0.25, 'rgba(103, 232, 249, 0.72)', 1.5, 5);
+          }
+        }
+
+        // 4. Probe Electrons: Steered by B into the boundary, energized by E_LH ripples!
+        let totalElectronEnergy = 0;
+
+        electrons.forEach((el) => {
+          // Drift inward toward boundary layer (y -> 0) due to E x B inflow
+          const distY = Math.abs(el.y);
+          const inBoundary = distY < (0.14 + sharp * 0.08);
+
+          if (!inBoundary) {
+            // Guided smoothly by magnetic field lines toward X-line
+            el.vy = -Math.sign(el.y) * (0.18 * inflow);
+            el.vx += Math.sign(el.x || 1) * 0.04 * dt;
+            el.energy = Math.max(0.12, el.energy - dt * 0.15);
+          } else {
+            // Inside sharp boundary: Lower-Hybrid Drift Wave electric field transfers energy!
+            const outDir = el.x >= 0 ? 1 : -1;
+            const surfBoost = (0.65 + sharp * 0.95 + reconCfg.snapPulse * 1.4) * inflow;
+            el.vx += outDir * surfBoost * dt * 1.35;
+            el.vy *= 0.88;
+            el.energy = Math.min(1.0, el.energy + surfBoost * dt * 0.72);
+          }
+
+          el.x += el.vx * dt;
+          el.y += el.vy * dt;
+
+          const sx = cx + el.x * (width * 0.46);
+          const sy = cy + el.y * (height * 0.44);
+
+          el.trail.push({ sx, sy, energy: el.energy });
+          if (el.trail.length > 14) el.trail.shift();
+
+          // Respawn when ejected out of plasma chamber exhaust
+          if (Math.abs(el.x) > 1.02 || Math.abs(el.y) > 0.98) {
+            Object.assign(el, spawnElectron(false));
+          }
+
+          totalElectronEnergy += el.energy;
+
+          // Draw particle trail
+          for (let t = 1; t < el.trail.length; t++) {
+            const p0 = el.trail[t - 1];
+            const p1 = el.trail[t];
+            const alpha = (t / el.trail.length) * (0.35 + el.energy * 0.55);
+            ctx.beginPath();
+            ctx.moveTo(p0.sx, p0.sy);
+            ctx.lineTo(p1.sx, p1.sy);
+            ctx.strokeStyle = el.energy > 0.45
+              ? `rgba(52, 211, 153, ${alpha.toFixed(2)})`
+              : `rgba(148, 163, 184, ${alpha.toFixed(2)})`;
+            ctx.lineWidth = 1.5 + el.energy * 2.0;
+            ctx.stroke();
+          }
+
+          // Draw electron dot (transitions from cool slate/cyan to bright emerald when energized)
+          const radius = 3.5 + el.energy * 3.5;
+          ctx.beginPath();
+          ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+          ctx.fillStyle = el.energy > 0.45 ? '#34d399' : '#38bdf8';
+          ctx.fill();
+          if (el.energy > 0.65) {
+            ctx.beginPath();
+            ctx.arc(sx, sy, radius + 4, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(52, 211, 153, 0.22)';
+            ctx.fill();
+          }
+        });
+
+        // 5. X-Line Core Marker & Labels
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6 + reconCfg.snapPulse * 8, 0, Math.PI * 2);
+        ctx.fillStyle = reconCfg.snapPulse > 0.1 ? '#fde047' : '#22d3ee';
+        ctx.fill();
+        ctx.strokeStyle = '#060911';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('← +B Domain (Magnetic Tension)', 20, 28);
+        ctx.fillText('−B Domain (Magnetic Tension) →', 20, height - 18);
+
+        ctx.fillStyle = '#67e8f9';
+        ctx.fillText('X-Line & Lower-Hybrid Wave Layer (E_LH)', cx - 125, cy - layerHalfH - 10);
+
+        ctx.fillStyle = '#6ee7b7';
+        ctx.fillText('← Energized Electron Jet', 20, cy - 8);
+        ctx.fillText('Energized Electron Jet →', width - 190, cy - 8);
+
+        // Update Energy Partition Telemetry Bar
+        const avgKin = totalElectronEnergy / Math.max(1, electrons.length);
+        const kinPct = Math.round(Math.min(58, Math.max(14, avgKin * 68 + reconCfg.snapPulse * 18)));
+        const lhPct = Math.round(Math.min(38, Math.max(12, sharp * 26 + reconCfg.snapPulse * 12)));
+        const magPct = Math.max(10, 100 - kinPct - lhPct);
+
+        document.getElementById('bar-mag').style.width = magPct + '%';
+        document.getElementById('bar-lh').style.width = lhPct + '%';
+        document.getElementById('bar-kin').style.width = kinPct + '%';
+
+        document.getElementById('pct-mag').textContent = magPct + '%';
+        document.getElementById('pct-lh').textContent = lhPct + '%';
+        document.getElementById('pct-kin').textContent = kinPct + '%';
+      }
+
+      // =========================================================
+      // MAIN ANIMATION LOOP
+      // =========================================================
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (isPlaying) {
+          phase += dt * photonCfg.freq * 2.6;
+        }
+
+        if (mode === 'photon') {
+          renderPhotonMode();
+        } else {
+          renderReconnectionMode(dt);
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = function () {
+        resizeCanvas();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
