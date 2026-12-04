@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giant Atom in Glass — Photonic Lattice &amp; Marantz Flywheel Tuner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #060913;
+      --bg-panel: #0b1121;
+      --cyan-glow: #00f0ff;
+      --amber-glow: #ffb020;
+      --magenta-glow: #e040fb;
+      --green-lock: #10f587;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-deep);
+      color: #e2e8f0;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Subtle blueprint grid background */
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(0, 240, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 240, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to right, rgba(0, 240, 255, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 240, 255, 0.09) 1px, transparent 1px);
+      background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+    }
+
+    /* Marantz champagne-silver & glowing cyan bezel styling */
+    .marantz-faceplate {
+      background: linear-gradient(180deg, #131b2e 0%, #0a0f1d 100%);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      box-shadow:
+        0 0 30px rgba(0, 240, 255, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .marantz-meter-window {
+      background: radial-gradient(ellipse at center, #082438 0%, #03101c 80%, #020810 100%);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      box-shadow:
+        inset 0 0 18px rgba(0, 240, 255, 0.25),
+        0 0 12px rgba(0, 240, 255, 0.12);
+    }
+
+    /* Custom range slider for Geometric Constant */
+    input[type="range"].glass-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(15, 23, 42, 0.9);
+      height: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      outline: none;
+    }
+
+    input[type="range"].glass-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff, #00f0ff 60%, #0284c7 100%);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.85);
+      cursor: pointer;
+      border: 2px solid #060913;
+    }
+
+    input[type="range"].glass-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff, #00f0ff 60%, #0284c7 100%);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.85);
+      cursor: pointer;
+      border: 2px solid #060913;
+    }
+
+    /* Flywheel knurled metallic edge */
+    .flywheel-knob {
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 45%),
+        conic-gradient(
+          from 0deg,
+          #1e293b 0deg, #475569 18deg, #0f172a 36deg, #334155 54deg,
+          #1e293b 72deg, #475569 90deg, #0f172a 108deg, #334155 126deg,
+          #1e293b 144deg, #475569 162deg, #0f172a 180deg, #334155 198deg,
+          #1e293b 216deg, #475569 234deg, #0f172a 252deg, #334155 270deg,
+          #1e293b 288deg, #475569 306deg, #0f172a 324deg, #334155 342deg, #1e293b 360deg
+        );
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.75),
+        0 0 0 3px #0f172a,
+        0 0 0 4px rgba(0, 240, 255, 0.35),
+        inset 0 2px 6px rgba(255, 255, 255, 0.25);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .flywheel-knob:active {
+      cursor: grabbing;
+    }
+
+    .flywheel-cap {
+      background: radial-gradient(circle at 35% 30%, #334155 0%, #1e293b 55%, #090d16 100%);
+      box-shadow:
+        inset 0 1px 3px rgba(255, 255, 255, 0.28),
+        0 3px 8px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Stereo lock badge pulse */
+    @keyframes lockPulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(16, 245, 135, 0.55), inset 0 0 8px rgba(16, 245, 135, 0.35); }
+      50% { box-shadow: 0 0 22px rgba(16, 245, 135, 0.9), inset 0 0 12px rgba(16, 245, 135, 0.55); }
+    }
+
+    .stereo-locked {
+      animation: lockPulse 1.6s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="blueprint-grid min-h-screen flex flex-col justify-between">
+
+  <!-- Top Header / Blueprint Title Bar -->
+  <header class="w-full border-b border-cyan-500/20 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-400/40 flex items-center justify-center shadow-[0_0_15px_rgba(0,240,255,0.2)]">
+          <!-- Custom SVG Photonic Node Icon -->
+          <svg class="w-5 h-5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="4" width="20" height="6" rx="1.5" />
+            <path d="M6 10v5h12v-5" />
+            <path d="M12 15v5" />
+            <circle cx="6" cy="7" r="1" fill="currentColor" />
+            <circle cx="12" cy="7" r="1" fill="currentColor" />
+            <circle cx="18" cy="7" r="1" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+              GIANT ATOM IN GLASS
+            </h1>
+            <span class="hidden sm:inline-block text-[11px] font-mono-tech uppercase px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+              Photonic Lattice Blueprint
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Non-local multi-point emitter coupled to a structured optical cavity array &bull; Path-integral interference tuner
+          </p>
+        </div>
+      </div>
+
+      <!-- View Mode Toggle (Path-Integral Waves vs Cavity Energy States) -->
+      <div class="flex items-center gap-2 bg-slate-900/90 p-1 rounded-xl border border-cyan-500/25">
+        <button
+          id="btnModeWaves"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 shadow-[0_0_10px_rgba(0,240,255,0.2)]"
+        >
+          Path-Integral Waves
+        </button>
+        <button
+          id="btnModeCavity"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-400 hover:text-slate-200 border border-transparent"
+        >
+          Cavity Energy States
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Interactive Stage -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col gap-5">
+
+    <!-- Upper Panel: Photonic Glass Waveguide & Giant Atom Canvas -->
+    <section class="relative rounded-2xl marantz-faceplate overflow-hidden flex flex-col">
+      <!-- Top Telemetry Strip -->
+      <div class="px-4 py-2.5 border-b border-cyan-500/20 bg-slate-950/60 flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tech">
+        <div class="flex items-center gap-4">
+          <span class="text-cyan-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+            SUBSTRATE: FUSED SILICA GLASS (n = 1.444)
+          </span>
+          <span class="hidden md:inline text-slate-400">|</span>
+          <span class="hidden md:inline text-amber-300">COUPLING LEGS: N = 4 NON-LOCAL TAPS</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="telemetryPhase" class="text-cyan-200">PHASE &Delta;&phi;: 0.00&pi;</span>
+          <span class="text-slate-600">|</span>
+          <span id="telemetryRatio" class="text-fuchsia-300">CONSTANT &kappa;: 1.61803</span>
+        </div>
+      </div>
+
+      <!-- Responsive Simulation Canvas -->
+      <div id="canvasContainer" class="relative w-full h-[330px] sm:h-[390px] md:h-[430px] bg-[#040711]">
+        <canvas id="photonicCanvas" class="block w-full h-full"></canvas>
+
+        <!-- Floating Legend Overlay -->
+        <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none text-[11px] font-mono-tech">
+          <div class="flex flex-wrap items-center gap-3 bg-slate-950/85 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-slate-800">
+            <span class="flex items-center gap-1.5 text-amber-300">
+              <span class="w-2.5 h-2.5 rounded-sm bg-amber-400/80 border border-amber-200"></span>
+              Coupled Glass Cavities
+            </span>
+            <span class="flex items-center gap-1.5 text-emerald-300">
+              <span class="w-2.5 h-2.5 rounded-sm bg-emerald-400/80 border border-emerald-200"></span>
+              Giant Atom Bus
+            </span>
+            <span class="flex items-center gap-1.5 text-cyan-300">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+              Constructive Wavepacket
+            </span>
+            <span class="flex items-center gap-1.5 text-fuchsia-400">
+              <span class="w-2.5 h-2.5 rounded-full bg-fuchsia-500"></span>
+              Destructive Null
+            </span>
+          </div>
+
+          <button
+            id="btnPulseInject"
+            type="button"
+            class="pointer-events-auto px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 active:scale-95 text-emerald-200 border border-emerald-400/50 transition-all shadow-[0_0_12px_rgba(16,245,135,0.2)]"
+          >
+            + Inject Wavepacket
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lower Console: Marantz Receiver Faceplate (Meters + Flywheel Dial + Geometric Constant) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Left Column (4 cols): Classic Marantz Signal / Tuning Meters & Resonance Lock -->
+      <div class="lg:col-span-4 rounded-2xl marantz-faceplate p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between border-b border-cyan-500/20 pb-2.5">
+          <div>
+            <span class="text-[10px] font-mono-tech tracking-widest uppercase text-cyan-400 block">
+              GYRO-TOUCH TELEMETRY
+            </span>
+            <h2 class="text-sm font-bold tracking-wide text-slate-100">
+              PHOTONIC RESONANCE METER
+            </h2>
+          </div>
+          <!-- Classic Marantz Red/Green Stereo Lock Lamp -->
+          <div
+            id="resonanceLockBadge"
+            class="px-3 py-1 rounded-md font-mono-tech text-xs font-bold tracking-wider uppercase border transition-all duration-300 bg-slate-900/90 text-slate-500 border-slate-700"
+          >
+            UNCOUPLED
+          </div>
+        </div>
+
+        <!-- Dual Analog-Style Illuminated Meters -->
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Meter 1: Constructive Interference Strength -->
+          <div class="marantz-meter-window rounded-xl p-3 flex flex-col items-center justify-between relative overflow-hidden">
+            <span class="text-[10px] font-mono-tech text-cyan-300/90 tracking-wider uppercase self-start">
+              INTENSITY
+            </span>
+            <canvas id="meterIntensityCanvas" class="w-full h-24 my-1"></canvas>
+            <div class="w-full flex justify-between items-center text-[11px] font-mono-tech text-cyan-200">
+              <span>0</span>
+              <span id="intensityReadout" class="font-bold text-amber-300">50.0%</span>
+              <span>100</span>
+            </div>
+          </div>
+
+          <!-- Meter 2: Path-Integral Phase Center (Zero-Center Tuning Needle) -->
+          <div class="marantz-meter-window rounded-xl p-3 flex flex-col items-center justify-between relative overflow-hidden">
+            <span class="text-[10px] font-mono-tech text-cyan-300/90 tracking-wider uppercase self-start">
+              PHASE NULL
+            </span>
+            <canvas id="meterTuningCanvas" class="w-full h-24 my-1"></canvas>
+            <div class="w-full flex justify-between items-center text-[11px] font-mono-tech text-cyan-200">
+              <span>-&pi;</span>
+              <span id="phaseNullReadout" class="font-bold text-cyan-300">CENTER</span>
+              <span>+&pi;</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Path Integral Amplitude Summation Breakdown -->
+        <div class="bg-slate-950/75 rounded-xl p-3 border border-slate-800/90 text-xs space-y-1.5">
+          <div class="flex items-center justify-between font-mono-tech">
+            <span class="text-slate-400">PATH SUM &Sigma; e<sup>i(&omega;&tau;<sub>k</sub> + &phi;)</sup>:</span>
+            <span id="pathSumValue" class="text-cyan-300 font-semibold">0.00 + 0.00i</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+            <div
+              id="interferenceBar"
+              class="h-full rounded-full transition-all duration-150 bg-gradient-to-r from-fuchsia-500 via-cyan-400 to-emerald-400"
+              style="width: 50%;"
+            ></div>
+          </div>
+          <p id="regimeDescription" class="text-[11px] text-slate-400 leading-relaxed pt-0.5">
+            Spin the flywheel dial to sweep drive frequency across the coupled glass cavities.
+          </p>
+        </div>
+      </div>
+
+      <!-- Center Column (4 cols): Tactile Marantz Flywheel Tuner Dial -->
+      <div class="lg:col-span-4 rounded-2xl marantz-faceplate p-4 sm:p-5 flex flex-col items-center justify-between gap-3">
+        <div class="w-full flex items-center justify-between border-b border-cyan-500/20 pb-2.5">
+          <div>
+            <span class="text-[10px] font-mono-tech tracking-widest uppercase text-amber-400 block">
+              INERTIAL PHASE DRIVE
+            </span>
+            <h2 class="text-sm font-bold tracking-wide text-slate-100">
+              MARANTZ FLYWHEEL TUNER
+            </h2>
+          </div>
+          <span id="freqReadout" class="font-mono-tech text-xs px-2.5 py-1 rounded-lg bg-cyan-950/80 text-cyan-300 border border-cyan-500/30">
+            193.40 THz
+          </span>
+        </div>
+
+        <!-- Illuminated Frequency Slide-Rule Scale -->
+        <div class="w-full marantz-meter-window rounded-xl px-3 py-2 relative overflow-hidden">
+          <canvas id="tunerScaleCanvas" class="w-full h-11 block"></canvas>
+        </div>
+
+        <!-- Draggable / Scrollable Weighted Flywheel Knob -->
+        <div class="relative flex flex-col items-center justify-center my-1">
+          <!-- Outer degree tick ring -->
+          <div class="relative w-40 h-40 sm:w-44 sm:h-44 rounded-full flex items-center justify-center border border-cyan-500/25 bg-slate-950/70 shadow-inner">
+            <!-- Rotary Flywheel Body -->
+            <div
+              id="flywheelKnob"
+              role="slider"
+              aria-label="Marantz Flywheel Frequency Tuner"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="50"
+              tabindex="0"
+              class="flywheel-knob w-32 h-32 sm:w-36 sm:h-36 rounded-full flex items-center justify-center relative transition-transform duration-75 ease-out"
+            >
+              <!-- Inner brushed metallic cap -->
+              <div class="flywheel-cap w-24 h-24 sm:w-28 sm:h-28 rounded-full flex flex-col items-center justify-center relative border border-slate-600/40">
+                <!-- Glowing Cyan/Amber Position Indicator Dot -->
+                <div class="absolute top-2.5 w-2.5 h-2.5 rounded-full bg-cyan-300 shadow-[0_0_10px_#00f0ff]"></div>
+                <span class="text-[9px] font-mono-tech tracking-widest text-slate-400 uppercase mt-2">
+                  GYRO-DRIVE
+                </span>
+                <span id="dialAngleText" class="text-xs font-mono-tech font-bold text-cyan-200 mt-0.5">
+                  0.0&deg;
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full flex items-center justify-between text-[11px] text-slate-400 font-mono-tech">
+          <span>Drag, flick, or scroll wheel</span>
+          <button
+            id="btnAutoSweep"
+            type="button"
+            class="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/30 transition-colors"
+          >
+            Auto-Sweep: OFF
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Column (4 cols): Geometric Coupling Constant Selector -->
+      <div class="lg:col-span-4 rounded-2xl marantz-faceplate p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between border-b border-cyan-500/20 pb-2.5">
+          <div>
+            <span class="text-[10px] font-mono-tech tracking-widest uppercase text-fuchsia-400 block">
+              SPATIAL LATTICE ARCHITECTURE
+            </span>
+            <h2 class="text-sm font-bold tracking-wide text-slate-100">
+              GEOMETRIC COUPLING CONSTANT
+            </h2>
+          </div>
+          <span id="constantBadge" class="font-mono-tech text-xs px-2.5 py-1 rounded-lg bg-fuchsia-950/70 text-fuchsia-300 border border-fuchsia-500/30">
+            &phi; = 1.618
+          </span>
+        </div>
+
+        <!-- Preset Constant Buttons -->
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            data-constant="1.61803"
+            data-label="φ = 1.618"
+            class="preset-btn p-2.5 rounded-xl border text-left transition-all bg-fuchsia-500/20 border-fuchsia-400/60 text-fuchsia-200 shadow-[0_0_12px_rgba(224,64,251,0.2)]"
+          >
+            <div class="text-xs font-bold font-mono-tech">1.61803</div>
+            <div class="text-[10px] text-fuchsia-300/80 mt-0.5">Golden &phi;</div>
+          </button>
+
+          <button
+            type="button"
+            data-constant="0.57721"
+            data-label="γ = 0.577"
+            class="preset-btn p-2.5 rounded-xl border text-left transition-all bg-slate-900/80 border-slate-700/80 text-slate-300 hover:border-cyan-400/40"
+          >
+            <div class="text-xs font-bold font-mono-tech">0.57721</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Euler &gamma; Slip</div>
+          </button>
+
+          <button
+            type="button"
+            data-constant="1.00000"
+            data-label="U = 1.000"
+            class="preset-btn p-2.5 rounded-xl border text-left transition-all bg-slate-900/80 border-slate-700/80 text-slate-300 hover:border-cyan-400/40"
+          >
+            <div class="text-xs font-bold font-mono-tech">1.00000</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Uniform 1.0</div>
+          </button>
+        </div>
+
+        <!-- Fine Continuous Slider for Spacing Ratio -->
+        <div class="space-y-2 bg-slate-950/70 p-3.5 rounded-xl border border-slate-800">
+          <div class="flex items-center justify-between text-xs font-mono-tech">
+            <label for="constantSlider" class="text-slate-300">TAP SPACING RATIO (&kappa;):</label>
+            <span id="sliderValueText" class="text-cyan-300 font-bold">1.61803</span>
+          </div>
+          <input
+            id="constantSlider"
+            type="range"
+            min="0.40000"
+            max="2.20000"
+            step="0.00001"
+            value="1.61803"
+            class="glass-slider w-full"
+          />
+          <div class="flex justify-between text-[10px] font-mono-tech text-slate-500">
+            <span>0.40 (Compact)</span>
+            <span>1.00 (Periodic)</span>
+            <span>2.20 (Expanded)</span>
+          </div>
+        </div>
+
+        <!-- Physical Interpretation Box -->
+        <div id="constantExplanation" class="bg-slate-950/75 rounded-xl p-3 border border-cyan-500/20 text-[11px] text-slate-300 leading-relaxed">
+          <strong class="text-fuchsia-300 font-mono-tech">Golden Ratio (&phi; = 1.61803):</strong>
+          Non-commensurate tap intervals prevent standing-wave dead zones, creating quasi-periodic path-integral filtering across the glass cavities.
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    /**
+     * Giant Atom in Glass — Interactive Photonic Waveguide & Marantz Flywheel Tuner
+     * Models a multi-point non-local emitter ("Giant Atom") coupled to 10 glass optical cavities
+     * via 4 spaced optical taps governed by a Geometric Coupling Constant (kappa) and a
+     * rotational inertial tuner dial (frequency/phase sweep).
+     */
+    (function () {
+      'use strict';
+
+      // --- DOM References ---
+      const canvas = document.getElementById('photonicCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasContainer = document.getElementById('canvasContainer');
+
+      const meterIntensityCanvas = document.getElementById('meterIntensityCanvas');
+      const meterIntensityCtx = meterIntensityCanvas.getContext('2d');
+      const meterTuningCanvas = document.getElementById('meterTuningCanvas');
+      const meterTuningCtx = meterTuningCanvas.getContext('2d');
+      const tunerScaleCanvas = document.getElementById('tunerScaleCanvas');
+      const tunerScaleCtx = tunerScaleCanvas.getContext('2d');
+
+      const flywheelKnob = document.getElementById('flywheelKnob');
+      const dialAngleText = document.getElementById('dialAngleText');
+      const freqReadout = document.getElementById('freqReadout');
+      const telemetryPhase = document.getElementById('telemetryPhase');
+      const telemetryRatio = document.getElementById('telemetryRatio');
+      const intensityReadout = document.getElementById('intensityReadout');
+      const phaseNullReadout = document.getElementById('phaseNullReadout');
+      const pathSumValue = document.getElementById('pathSumValue');
+      const interferenceBar = document.getElementById('interferenceBar');
+      const regimeDescription = document.getElementById('regimeDescription');
+      const resonanceLockBadge = document.getElementById('resonanceLockBadge');
+
+      const constantSlider = document.getElementById('constantSlider');
+      const sliderValueText = document.getElementById('sliderValueText');
+      const constantBadge = document.getElementById('constantBadge');
+      const constantExplanation = document.getElementById('constantExplanation');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+
+      const btnModeWaves = document.getElementById('btnModeWaves');
+      const btnModeCavity = document.getElementById('btnModeCavity');
+      const btnPulseInject = document.getElementById('btnPulseInject');
+      const btnAutoSweep = document.getElementById('btnAutoSweep');
+
+      // --- Simulation State ---
+      const NUM_CAVITIES = 10;
+      const NUM_TAPS = 4;
+
+      const state = {
+        viewMode: 'waves', // 'waves' | 'cavity'
+        kappa: 1.61803,    // Geometric spacing constant
+        dialAngle: 42,     // Degrees (continuous rotation)
+        angularVelocity: 0,// Inertial flywheel momentum (deg/frame)
+        isDragging: false,
+        lastPointerAngle: 0,
+        autoSweep: false,
+        time: 0,
+        // Computed physics values
+        driveFreqTHz: 193.40,
+        phaseShiftRad: 0,
+        interferenceIntensity: 0.5, // 0..1
+        phaseBalance: 0,            // -1..1
+        sumRe: 0,
+        sumIm: 0,
+        isLocked: false,
+        cavityEnergies: new Array(NUM_CAVITIES).fill(0),
+        tapIndices: [1, 3, 6, 8],
+        tapPositionsNorm: [0.18, 0.36, 0.62, 0.85],
+        wavepackets: []
+      };
+
+      // Explanations for preset constants
+      const PRESET_NOTES = {
+        '1.61803': {
+          badge: 'φ = 1.618',
+          title: 'Golden Ratio (φ = 1.61803):',
+          text: 'Non-commensurate tap intervals prevent standing-wave dead zones, creating quasi-periodic path-integral filtering across the glass cavities.'
+        },
+        '0.57721': {
+          badge: 'γ = 0.577',
+          title: 'Euler–Mascheroni Slippage (γ = 0.57721):',
+          text: 'Introduces an irreducible phase offset between discrete cavity hops and continuous propagation—preventing brittle lockup across wide frequency sweeps.'
+        },
+        '1.00000': {
+          badge: 'U = 1.000',
+          title: 'Uniform Lattice Spacing (U = 1.00000):',
+          text: 'Equal spacing between coupling legs creates sharp, periodic Bragg-like constructive peaks and deep destructive subradiant dark states.'
+        }
+      };
+
+      // --- Helper: Compute Tap Positions & Path-Integral Interference ---
+      function updatePhysics(dt) {
+        state.time += dt;
+
+        // Flywheel inertial physics
+        if (!state.isDragging) {
+          if (state.autoSweep) {
+            state.angularVelocity = 0.65;
+          } else {
+            state.angularVelocity *= 0.94; // Heavy brass flywheel damping
+            if (Math.abs(state.angularVelocity) < 0.01) state.angularVelocity = 0;
+          }
+          state.dialAngle += state.angularVelocity;
+        }
+
+        // Normalize visual knob rotation while keeping continuous tuning sweep
+        const wrappedDeg = ((state.dialAngle % 360) + 360) % 360;
+        // Map dial angle to optical carrier detuning around 193.40 THz (C-band glass telecom window)
+        const tuneNorm = Math.sin((state.dialAngle * Math.PI) / 180);
+        const sweepRad = (state.dialAngle * Math.PI) / 90; // 2 full interference cycles per 360 deg
+
+        state.driveFreqTHz = 193.40 + tuneNorm * 1.85;
+        state.phaseShiftRad = sweepRad;
+
+        // Compute non-local Giant Atom tap positions along the 10-cavity glass array
+        // Geometric progression / spacing governed by kappa
+        const rawOffsets = [];
+        let accum = 0;
+        for (let k = 0; k < NUM_TAPS; k++) {
+          if (k === 0) {
+            accum = 0;
+          } else {
+            // Scale step size by kappa^(k-1) blended for clean array fit
+            const step = Math.pow(state.kappa, (k - 1) * 0.55);
+            accum += step;
+          }
+          rawOffsets.push(accum);
+        }
+        const maxOffset = Math.max(rawOffsets[rawOffsets.length - 1], 0.001);
+
+        // Map normalized tap coordinates into [0.14 .. 0.86] of the glass waveguide span
+        state.tapPositionsNorm = rawOffsets.map((val) => 0.14 + (val / maxOffset) * 0.72);
+        state.tapIndices = state.tapPositionsNorm.map((norm) =>
+          Math.min(NUM_CAVITIES - 1, Math.max(0, Math.round(norm * (NUM_CAVITIES - 1))))
+        );
+
+        // Feynman Path-Integral Summation across the N=4 coupling points:
+        // A_total = (1/N) * sum_{k=0}^{N-1} exp(i * (k * sweepRad + phase_k(kappa)))
+        let re = 0;
+        let im = 0;
+        for (let k = 0; k < NUM_TAPS; k++) {
+          const pathLength = state.tapPositionsNorm[k] * NUM_CAVITIES;
+          const phase_k = pathLength * state.kappa * Math.PI + k * sweepRad;
+          re += Math.cos(phase_k);
+          im += Math.sin(phase_k);
+        }
+        re /= NUM_TAPS;
+        im /= NUM_TAPS;
+
+        state.sumRe = re;
+        state.sumIm = im;
+
+        // Intensity I = |A_total|^2 in [0, 1]
+        const intensity = Math.min(1, Math.max(0, re * re + im * im));
+        state.interferenceIntensity = intensity;
+
+        // Phase balance for zero-center meter (-1 to +1)
+        state.phaseBalance = Math.atan2(im, re) / Math.PI;
+
+        // Resonance Lock detection (constructive peak > 0.84)
+        state.isLocked = intensity >= 0.84;
+
+        // Update individual glass cavity energy states
+        for (let i = 0; i < NUM_CAVITIES; i++) {
+          const cavNorm = i / (NUM_CAVITIES - 1);
+          // Distance to nearest Giant Atom coupling leg
+          let minDist = 1;
+          let coupledPhase = 0;
+          for (let k = 0; k < NUM_TAPS; k++) {
+            const d = Math.abs(cavNorm - state.tapPositionsNorm[k]);
+            if (d < minDist) {
+              minDist = d;
+              coupledPhase = state.tapPositionsNorm[k] * NUM_CAVITIES * state.kappa * Math.PI + k * sweepRad;
+            }
+          }
+          const proximity = Math.exp(-minDist * 14);
+          const waveEnvelope = 0.5 + 0.5 * Math.cos(coupledPhase - state.time * 4.5);
+          const targetEnergy =
+            intensity * (0.28 + 0.72 * proximity) * (0.65 + 0.35 * waveEnvelope) +
+            (1 - intensity) * 0.08 * waveEnvelope;
+
+          state.cavityEnergies[i] += (targetEnergy - state.cavityEnergies[i]) * 0.16;
+        }
+
+        // Spawn and advance propagating photon wavepackets
+        if (Math.random() < 0.055 + intensity * 0.06) {
+          spawnWavepacket(false);
+        }
+
+        for (let i = state.wavepackets.length - 1; i >= 0; i--) {
+          const wp = state.wavepackets[i];
+          wp.x += wp.speed * dt;
+          wp.life -= dt * 0.28;
+          if (wp.x > 1.05 || wp.life <= 0) {
+            state.wavepackets.splice(i, 1);
+          }
+        }
+
+        updateDOMReadouts(wrappedDeg);
+      }
+
+      function spawnWavepacket(isManualBurst) {
+        state.wavepackets.push({
+          x: 0.04,
+          speed: isManualBurst ? 0.36 : 0.24 + Math.random() * 0.08,
+          amplitude: isManualBurst ? 1.25 : 0.85,
+          life: 1.0,
+          isBurst: isManualBurst
+        });
+      }
+
+      // --- Update UI Readouts & Meters ---
+      function updateDOMReadouts(wrappedDeg) {
+        flywheelKnob.style.transform = `rotate(${state.dialAngle.toFixed(1)}deg)`;
+        dialAngleText.textContent = `${wrappedDeg.toFixed(1)}°`;
+        freqReadout.textContent = `${state.driveFreqTHz.toFixed(2)} THz`;
+
+        const piUnits = (((state.phaseShiftRad / Math.PI) % 2) + 2) % 2;
+        telemetryPhase.textContent = `PHASE Δφ: ${piUnits.toFixed(2)}π`;
+        telemetryRatio.textContent = `CONSTANT κ: ${state.kappa.toFixed(5)}`;
+
+        const pct = (state.interferenceIntensity * 100).toFixed(1);
+        intensityReadout.textContent = `${pct}%`;
+        interferenceBar.style.width = `${pct}%`;
+
+        const signRe = state.sumRe >= 0 ? '+' : '-';
+        const signIm = state.sumIm >= 0 ? '+' : '-';
+        pathSumValue.textContent = `${signRe}${Math.abs(state.sumRe).toFixed(2)} ${signIm} ${Math.abs(state.sumIm).toFixed(2)}i`;
+
+        if (state.isLocked) {
+          resonanceLockBadge.textContent = 'RESONANCE LOCK';
+          resonanceLockBadge.className =
+            'px-3 py-1 rounded-md font-mono-tech text-xs font-bold tracking-wider uppercase border transition-all duration-300 bg-emerald-500/25 text-emerald-300 border-emerald-400 stereo-locked';
+          phaseNullReadout.textContent = 'LOCKED';
+          phaseNullReadout.className = 'font-bold text-emerald-300';
+          regimeDescription.textContent =
+            'Constructive path-integral lock! All 4 Giant Atom taps reinforce coherently through the glass waveguide.';
+        } else if (state.interferenceIntensity < 0.2) {
+          resonanceLockBadge.textContent = 'SUBRADIANT NULL';
+          resonanceLockBadge.className =
+            'px-3 py-1 rounded-md font-mono-tech text-xs font-bold tracking-wider uppercase border transition-all duration-300 bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-400/60';
+          phaseNullReadout.textContent = 'NULL';
+          phaseNullReadout.className = 'font-bold text-fuchsia-300';
+          regimeDescription.textContent =
+            'Destructive interference! Out-of-phase paths cancel photon emission, trapping light in a dark subradiant state.';
+        } else {
+          resonanceLockBadge.textContent = 'SWEEPING';
+          resonanceLockBadge.className =
+            'px-3 py-1 rounded-md font-mono-tech text-xs font-bold tracking-wider uppercase border transition-all duration-300 bg-cyan-950/80 text-cyan-300 border-cyan-500/40';
+          phaseNullReadout.textContent = state.phaseBalance >= 0 ? `+${state.phaseBalance.toFixed(2)}` : state.phaseBalance.toFixed(2);
+          phaseNullReadout.className = 'font-bold text-cyan-300';
+          regimeDescription.textContent =
+            'Partial multi-path superposition. Sweep the Marantz flywheel dial to align constructive interference peaks.';
+        }
+      }
+
+      // --- Canvas Sizing Helper (High-DPI Responsive) ---
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const rect = canvasContainer.getBoundingClientRect();
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        [meterIntensityCanvas, meterTuningCanvas, tunerScaleCanvas].forEach((c) => {
+          const r = c.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            c.width = Math.floor(r.width * dpr);
+            c.height = Math.floor(r.height * dpr);
+            c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+        });
+      }
+
+      // --- Render Main Photonic Glass Waveguide & Giant Atom Scene ---
+      function renderMainCanvas() {
+        const w = canvasContainer.clientWidth;
+        const h = canvasContainer.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        // Background subtle radial glow
+        const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, w * 0.65);
+        bgGrad.addColorStop(0, 'rgba(8, 28, 54, 0.55)');
+        bgGrad.addColorStop(1, 'rgba(3, 6, 15, 0.95)');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Layout coordinates
+        const marginX = Math.max(28, w * 0.06);
+        const usableW = w - marginX * 2;
+        const cavityTop = h * 0.14;
+        const cavityHeight = h * 0.25;
+        const cavityBottom = cavityTop + cavityHeight;
+        const busY = h * 0.58;
+        const emitterY = h * 0.77;
+        const waveAxisY = h * 0.88;
+
+        // 1. Draw Fused Silica Glass Substrate Slab
+        ctx.save();
+        const slabGrad = ctx.createLinearGradient(0, cavityTop - 14, 0, cavityBottom + 14);
+        slabGrad.addColorStop(0, 'rgba(0, 240, 255, 0.03)');
+        slabGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.09)');
+        slabGrad.addColorStop(1, 'rgba(0, 240, 255, 0.03)');
+        ctx.fillStyle = slabGrad;
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.22)';
+        ctx.lineWidth = 1;
+        roundRect(ctx, marginX - 12, cavityTop - 12, usableW + 24, cavityHeight + 24, 14);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // 2. Draw Horizontal Array of 10 Coupled Glass Optical Cavities
+        const gap = Math.max(6, usableW * 0.012);
+        const cellW = (usableW - gap * (NUM_CAVITIES - 1)) / NUM_CAVITIES;
+
+        for (let i = 0; i < NUM_CAVITIES; i++) {
+          const cx = marginX + i * (cellW + gap);
+          const energy = state.cavityEnergies[i];
+          const isTapped = state.tapIndices.includes(i);
+
+          // Cavity outer box
+          ctx.save();
+          const alpha = 0.14 + energy * 0.55;
+          ctx.fillStyle = isTapped
+            ? `rgba(255, 176, 32, ${0.12 + energy * 0.35})`
+            : `rgba(14, 165, 233, ${alpha * 0.45})`;
+          ctx.strokeStyle = isTapped
+            ? `rgba(255, 195, 70, ${0.55 + energy * 0.45})`
+            : `rgba(56, 189, 248, ${0.28 + energy * 0.6})`;
+          ctx.lineWidth = isTapped ? 1.8 : 1.1;
+
+          if (energy > 0.45) {
+            ctx.shadowColor = isTapped ? 'rgba(255, 176, 32, 0.55)' : 'rgba(0, 240, 255, 0.45)';
+            ctx.shadowBlur = 12 * energy;
+          }
+
+          roundRect(ctx, cx, cavityTop, cellW, cavityHeight, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Meander / Optical Grating Ribs inside each glass cavity (inspired by EPFL resonator geometry)
+          ctx.save();
+          ctx.strokeStyle = isTapped
+            ? `rgba(255, 210, 110, ${0.45 + energy * 0.55})`
+            : `rgba(192, 132, 252, ${0.32 + energy * 0.65})`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          const zigSteps = 6;
+          const padX = cellW * 0.24;
+          const padY = cavityHeight * 0.16;
+          const innerH = cavityHeight - padY * 2;
+          for (let s = 0; s <= zigSteps; s++) {
+            const zy = cavityTop + padY + (s / zigSteps) * innerH;
+            const zx = s % 2 === 0 ? cx + padX : cx + cellW - padX;
+            if (s === 0) ctx.moveTo(zx, zy);
+            else ctx.lineTo(zx, zy);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Mode-dependent Cavity Energy Bar Overlay
+          if (state.viewMode === 'cavity') {
+            ctx.save();
+            const barH = (cavityHeight - 10) * Math.min(1, energy);
+            const barGrad = ctx.createLinearGradient(0, cavityBottom - 5 - barH, 0, cavityBottom - 5);
+            barGrad.addColorStop(0, 'rgba(0, 240, 255, 0.85)');
+            barGrad.addColorStop(1, 'rgba(224, 64, 251, 0.35)');
+            ctx.fillStyle = barGrad;
+            roundRect(ctx, cx + 4, cavityBottom - 5 - barH, cellW - 8, barH, 4);
+            ctx.fill();
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '600 10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`C${i + 1}`, cx + cellW / 2, cavityTop - 16);
+            ctx.restore();
+          }
+
+          // Evanescent optical coupling bridge between adjacent cavities
+          if (i < NUM_CAVITIES - 1) {
+            const bridgeX = cx + cellW;
+            const bridgeMidY = cavityTop + cavityHeight * 0.5;
+            ctx.save();
+            ctx.strokeStyle = `rgba(0, 240, 255, ${0.25 + state.interferenceIntensity * 0.6})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(bridgeX, bridgeMidY - 5);
+            ctx.lineTo(bridgeX + gap, bridgeMidY - 5);
+            ctx.moveTo(bridgeX, bridgeMidY + 5);
+            ctx.lineTo(bridgeX + gap, bridgeMidY + 5);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 3. Draw Non-Local "Giant Atom" Multi-Point Coupling Bus (Emerald/Cyan Neon Spine)
+        const tapScreenXs = state.tapPositionsNorm.map((norm) => marginX + norm * usableW);
+        const leftTapX = tapScreenXs[0];
+        const rightTapX = tapScreenXs[tapScreenXs.length - 1];
+        const centerBusX = (leftTapX + rightTapX) * 0.5;
+
+        ctx.save();
+        ctx.strokeStyle = state.isLocked ? '#10f587' : '#00e5a8';
+        ctx.lineWidth = 4;
+        ctx.shadowColor = state.isLocked ? 'rgba(16, 245, 135, 0.85)' : 'rgba(0, 229, 168, 0.5)';
+        ctx.shadowBlur = state.isLocked ? 18 : 10;
+
+        // Horizontal Giant Atom coherent spine
+        ctx.beginPath();
+        ctx.moveTo(leftTapX, busY);
+        ctx.lineTo(rightTapX, busY);
+        ctx.stroke();
+
+        // Vertical coupling legs up into the spaced glass cavities
+        tapScreenXs.forEach((tx, idx) => {
+          const legPhase = idx * state.phaseShiftRad - state.time * 5;
+          const legPulse = 0.5 + 0.5 * Math.cos(legPhase);
+
+          ctx.beginPath();
+          ctx.moveTo(tx, busY);
+          ctx.lineTo(tx, cavityBottom + 2);
+          ctx.stroke();
+
+          // Coupling node ring at cavity interface
+          ctx.fillStyle = '#060913';
+          ctx.beginPath();
+          ctx.arc(tx, cavityBottom + 2, 4.5 + legPulse * 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Tap label
+          ctx.save();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#a7f3d0';
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`TAP ${idx + 1}`, tx, busY + 15);
+          ctx.restore();
+        });
+
+        // Downward stem to the Giant Atom Quantum Emitter Core
+        ctx.beginPath();
+        ctx.moveTo(centerBusX, busY);
+        ctx.lineTo(centerBusX, emitterY);
+        ctx.stroke();
+
+        // Giant Atom Emitter Core Box (Josephson / Quantum Dot Emitter symbol)
+        const coreW = 136;
+        const coreH = 26;
+        ctx.fillStyle = '#071318';
+        roundRect(ctx, centerBusX - coreW / 2, emitterY - coreH / 2, coreW, coreH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = state.isLocked ? '#6ee7b7' : '#34d399';
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('GIANT ATOM EMITTER', centerBusX, emitterY + 3.5);
+        ctx.restore();
+
+        // 4. Draw Propagating Photon Wavepackets & Path-Integral Interference Field
+        if (state.viewMode === 'waves') {
+          drawPathIntegralWaves(marginX, usableW, cavityTop + cavityHeight * 0.5, waveAxisY);
+        } else {
+          drawCavitySpectrumOverlay(marginX, usableW, waveAxisY);
+        }
+      }
+
+      // Draw multi-path interference wavepackets in glass + summed path-integral waveform below
+      function drawPathIntegralWaves(marginX, usableW, waveguideMidY, waveAxisY) {
+        // Propagating wavepackets inside the glass channel
+        state.wavepackets.forEach((wp) => {
+          const px = marginX + wp.x * usableW;
+          // Modulation by local interference after passing taps
+          let activeTaps = 0;
+          state.tapPositionsNorm.forEach((tn) => {
+            if (wp.x >= tn) activeTaps++;
+          });
+
+          const localGain =
+            activeTaps === 0
+              ? 0.75
+              : 0.15 + 0.85 * Math.pow(state.interferenceIntensity, activeTaps / NUM_TAPS);
+
+          const packetW = 54;
+          const amp = 14 * wp.amplitude * localGain;
+
+          ctx.save();
+          ctx.strokeStyle =
+            localGain > 0.55
+              ? `rgba(0, 240, 255, ${0.85 * wp.life})`
+              : `rgba(224, 64, 251, ${0.65 * wp.life})`;
+          ctx.lineWidth = wp.isBurst ? 2.6 : 1.9;
+          ctx.shadowColor = localGain > 0.55 ? 'rgba(0, 240, 255, 0.8)' : 'rgba(224, 64, 251, 0.6)';
+          ctx.shadowBlur = 10;
+
+          ctx.beginPath();
+          for (let dx = -packetW; dx <= packetW; dx += 2) {
+            const x = px + dx;
+            if (x < marginX || x > marginX + usableW) continue;
+            const env = Math.exp(-(dx * dx) / (2 * 18 * 18));
+            const carrier = Math.sin(dx * 0.35 - state.time * 14);
+            const y = waveguideMidY + env * carrier * amp;
+            if (dx === -packetW) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Bottom Path-Integral Interference Trace (Sum of 4 partial waves)
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(marginX, waveAxisY);
+        ctx.lineTo(marginX + usableW, waveAxisY);
+        ctx.stroke();
+
+        // Draw individual faint component paths (4 paths)
+        for (let k = 0; k < NUM_TAPS; k++) {
+          const pathLength = state.tapPositionsNorm[k] * NUM_CAVITIES;
+          const phase_k = pathLength * state.kappa * Math.PI + k * state.phaseShiftRad;
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let px = 0; px <= usableW; px += 4) {
+            const normX = px / usableW;
+            const y = waveAxisY + Math.sin(normX * Math.PI * 10 - state.time * 6 + phase_k) * 5.5;
+            if (px === 0) ctx.moveTo(marginX + px, y);
+            else ctx.lineTo(marginX + px, y);
+          }
+          ctx.stroke();
+        }
+
+        // Draw resultant coherent Path-Integral sum wave
+        const resAmp = 4 + state.interferenceIntensity * 18;
+        ctx.strokeStyle = state.isLocked ? '#10f587' : '#00f0ff';
+        ctx.lineWidth = 2.2;
+        ctx.shadowColor = state.isLocked ? 'rgba(16, 245, 135, 0.7)' : 'rgba(0, 240, 255, 0.6)';
+        ctx.shadowBlur = 10;
+
+        ctx.beginPath();
+        for (let px = 0; px <= usableW; px += 3) {
+          const normX = px / usableW;
+          let sumY = 0;
+          for (let k = 0; k < NUM_TAPS; k++) {
+            const pathLength = state.tapPositionsNorm[k] * NUM_CAVITIES;
+            const phase_k = pathLength * state.kappa * Math.PI + k * state.phaseShiftRad;
+            sumY += Math.sin(normX * Math.PI * 10 - state.time * 6 + phase_k);
+          }
+          sumY /= NUM_TAPS;
+          const y = waveAxisY + sumY * resAmp;
+          if (px === 0) ctx.moveTo(marginX + px, y);
+          else ctx.lineTo(marginX + px, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw Cavity Energy State Distribution Spectrum when toggled to Cavity Mode
+      function drawCavitySpectrumOverlay(marginX, usableW, axisY) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.75)';
+        ctx.font = '500 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('PHOTONIC BATH DISPERSION & BLOCH MODE OCCUPANCY:', marginX, axisY - 12);
+
+        // Draw smooth dispersion curve across the 10 cavities
+        ctx.strokeStyle = '#e040fb';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let px = 0; px <= usableW; px += 4) {
+          const norm = px / usableW;
+          const idxFloat = norm * (NUM_CAVITIES - 1);
+          const i0 = Math.floor(idxFloat);
+          const i1 = Math.min(NUM_CAVITIES - 1, i0 + 1);
+          const frac = idxFloat - i0;
+          const e = state.cavityEnergies[i0] * (1 - frac) + state.cavityEnergies[i1] * frac;
+          const y = axisY + 14 - e * 26;
+          if (px === 0) ctx.moveTo(marginX + px, y);
+          else ctx.lineTo(marginX + px, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // --- Render Classic Marantz Analog Meters & Slide-Rule Dial ---
+      function renderMarantzMeters() {
+        // 1. Signal Intensity Meter (Left-to-right arc)
+        renderSingleMeter(meterIntensityCtx, meterIntensityCanvas, state.interferenceIntensity, false);
+
+        // 2. Phase Null Center-Zero Meter (-1 to +1 mapped to 0..1)
+        const centeredNorm = (state.phaseBalance + 1) * 0.5;
+        renderSingleMeter(meterTuningCtx, meterTuningCanvas, centeredNorm, true);
+
+        // 3. Illuminated Slide-Rule Frequency Scale
+        renderTunerScale();
+      }
+
+      function renderSingleMeter(mCtx, mCanvas, normVal, isCenterZero) {
+        const r = mCanvas.getBoundingClientRect();
+        const w = r.width;
+        const h = r.height;
+        if (w <= 0 || h <= 0) return;
+
+        mCtx.clearRect(0, 0, w, h);
+
+        const cx = w * 0.5;
+        const cy = h * 1.12;
+        const radius = Math.min(w * 0.44, h * 0.92);
+        const startAng = Math.PI * 1.22;
+        const endAng = Math.PI * 1.78;
+
+        // Scale arc
+        mCtx.save();
+        mCtx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+        mCtx.lineWidth = 2;
+        mCtx.beginPath();
+        mCtx.arc(cx, cy, radius, startAng, endAng);
+        mCtx.stroke();
+
+        // Highlight sweet-spot zone
+        mCtx.strokeStyle = isCenterZero ? 'rgba(16, 245, 135, 0.7)' : 'rgba(255, 176, 32, 0.75)';
+        mCtx.lineWidth = 3.5;
+        mCtx.beginPath();
+        if (isCenterZero) {
+          mCtx.arc(cx, cy, radius, Math.PI * 1.46, Math.PI * 1.54);
+        } else {
+          mCtx.arc(cx, cy, radius, Math.PI * 1.66, endAng);
+        }
+        mCtx.stroke();
+
+        // Tick marks
+        const ticks = 10;
+        for (let t = 0; t <= ticks; t++) {
+          const a = startAng + (t / ticks) * (endAng - startAng);
+          const innerR = t % 5 === 0 ? radius - 9 : radius - 5;
+          mCtx.strokeStyle = 'rgba(186, 230, 253, 0.65)';
+          mCtx.lineWidth = t % 5 === 0 ? 1.5 : 1;
+          mCtx.beginPath();
+          mCtx.moveTo(cx + Math.cos(a) * innerR, cy + Math.sin(a) * innerR);
+          mCtx.lineTo(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
+          mCtx.stroke();
+        }
+
+        // Illuminated Red/Amber Needle
+        const clamped = Math.max(0, Math.min(1, normVal));
+        const needleAng = startAng + clamped * (endAng - startAng);
+        mCtx.strokeStyle = '#ff4d4d';
+        mCtx.shadowColor = 'rgba(255, 77, 77, 0.85)';
+        mCtx.shadowBlur = 8;
+        mCtx.lineWidth = 2.2;
+        mCtx.beginPath();
+        mCtx.moveTo(cx, cy);
+        mCtx.lineTo(cx + Math.cos(needleAng) * (radius + 3), cy + Math.sin(needleAng) * (radius + 3));
+        mCtx.stroke();
+        mCtx.restore();
+      }
+
+      function renderTunerScale() {
+        const r = tunerScaleCanvas.getBoundingClientRect();
+        const w = r.width;
+        const h = r.height;
+        if (w <= 0 || h <= 0) return;
+
+        tunerScaleCtx.clearRect(0, 0, w, h);
+
+        // Draw tick marks across frequency band (191.5 to 195.3 THz)
+        const numTicks = 28;
+        tunerScaleCtx.save();
+        for (let i = 0; i <= numTicks; i++) {
+          const x = 10 + (i / numTicks) * (w - 20);
+          const isMajor = i % 4 === 0;
+          tunerScaleCtx.strokeStyle = isMajor ? 'rgba(0, 240, 255, 0.8)' : 'rgba(0, 240, 255, 0.32)';
+          tunerScaleCtx.lineWidth = isMajor ? 1.5 : 1;
+          tunerScaleCtx.beginPath();
+          tunerScaleCtx.moveTo(x, h * 0.45);
+          tunerScaleCtx.lineTo(x, isMajor ? h * 0.85 : h * 0.7);
+          tunerScaleCtx.stroke();
+
+          if (isMajor) {
+            const freqLabel = (191.6 + (i / numTicks) * 3.6).toFixed(1);
+            tunerScaleCtx.fillStyle = 'rgba(186, 230, 253, 0.85)';
+            tunerScaleCtx.font = '600 9px "JetBrains Mono", monospace';
+            tunerScaleCtx.textAlign = 'center';
+            tunerScaleCtx.fillText(freqLabel, x, h * 0.34);
+          }
+        }
+
+        // Glowing Amber/Red Marantz Tuning Pointer Needle
+        const normPos = (state.driveFreqTHz - 191.55) / 3.7;
+        const pointerX = 10 + Math.max(0, Math.min(1, normPos)) * (w - 20);
+
+        tunerScaleCtx.strokeStyle = '#ffb020';
+        tunerScaleCtx.shadowColor = 'rgba(255, 176, 32, 0.95)';
+        tunerScaleCtx.shadowBlur = 10;
+        tunerScaleCtx.lineWidth = 2.5;
+        tunerScaleCtx.beginPath();
+        tunerScaleCtx.moveTo(pointerX, 2);
+        tunerScaleCtx.lineTo(pointerX, h - 2);
+        tunerScaleCtx.stroke();
+        tunerScaleCtx.restore();
+      }
+
+      // Utility: Rounded Rectangle Path
+      function roundRect(c, x, y, width, height, radius) {
+        c.beginPath();
+        c.moveTo(x + radius, y);
+        c.lineTo(x + width - radius, y);
+        c.quadraticCurveTo(x + width, y, x + width, y + radius);
+        c.lineTo(x + width, y + height - radius);
+        c.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        c.lineTo(x + radius, y + height);
+        c.quadraticCurveTo(x, y + height, x, y + height - radius);
+        c.lineTo(x, y + radius);
+        c.quadraticCurveTo(x, y, x + radius, y);
+        c.closePath();
+      }
+
+      // --- Flywheel Dial Pointer, Touch, Wheel & Keyboard Controls ---
+      function getPointerAngleDeg(clientX, clientY) {
+        const rect = flywheelKnob.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+      }
+
+      flywheelKnob.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        flywheelKnob.setPointerCapture(e.pointerId);
+        state.isDragging = true;
+        state.autoSweep = false;
+        btnAutoSweep.textContent = 'Auto-Sweep: OFF';
+        state.angularVelocity = 0;
+        state.lastPointerAngle = getPointerAngleDeg(e.clientX, e.clientY);
+      });
+
+      flywheelKnob.addEventListener('pointermove', (e) => {
+        if (!state.isDragging) return;
+        const currentAngle = getPointerAngleDeg(e.clientX, e.clientY);
+        let delta = currentAngle - state.lastPointerAngle;
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+
+        state.dialAngle += delta;
+        state.angularVelocity = delta * 0.85; // Store flick momentum
+        state.lastPointerAngle = currentAngle;
+      });
+
+      flywheelKnob.addEventListener('pointerup', (e) => {
+        if (!state.isDragging) return;
+        state.isDragging = false;
+        flywheelKnob.releasePointerCapture(e.pointerId);
+      });
+
+      flywheelKnob.addEventListener('pointercancel', () => {
+        state.isDragging = false;
+      });
+
+      // Scroll wheel support on the flywheel dial
+      flywheelKnob.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          state.autoSweep = false;
+          btnAutoSweep.textContent = 'Auto-Sweep: OFF';
+          const impulse = Math.sign(e.deltaY) * 6.5;
+          state.angularVelocity += impulse;
+        },
+        { passive: false }
+      );
+
+      // Keyboard arrow support when dial is focused
+      flywheelKnob.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          state.angularVelocity += 4;
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          state.angularVelocity -= 4;
+        }
+      });
+
+      // --- Geometric Coupling Constant Controls ---
+      function setGeometricConstant(val, customBadge) {
+        const num = parseFloat(val);
+        state.kappa = num;
+        constantSlider.value = num.toFixed(5);
+        sliderValueText.textContent = num.toFixed(5);
+
+        const key = num.toFixed(5);
+        if (PRESET_NOTES[key]) {
+          const note = PRESET_NOTES[key];
+          constantBadge.textContent = customBadge || note.badge;
+          constantExplanation.innerHTML = `<strong class="text-fuchsia-300 font-mono-tech">${note.title}</strong> ${note.text}`;
+        } else {
+          constantBadge.textContent = `κ = ${num.toFixed(3)}`;
+          constantExplanation.innerHTML = `<strong class="text-cyan-300 font-mono-tech">Custom Ratio (κ = ${num.toFixed(5)}):</strong> Adjusting tap geometry alters relative optical path lengths across the 4 coupling legs, shifting resonance nodes.`;
+        }
+
+        // Highlight matching preset button
+        presetBtns.forEach((btn) => {
+          const isMatch = Math.abs(parseFloat(btn.dataset.constant) - num) < 0.0005;
+          if (isMatch) {
+            btn.className =
+              'preset-btn p-2.5 rounded-xl border text-left transition-all bg-fuchsia-500/20 border-fuchsia-400/60 text-fuchsia-200 shadow-[0_0_12px_rgba(224,64,251,0.2)]';
+          } else {
+            btn.className =
+              'preset-btn p-2.5 rounded-xl border text-left transition-all bg-slate-900/80 border-slate-700/80 text-slate-300 hover:border-cyan-400/40';
+          }
+        });
+      }
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setGeometricConstant(btn.dataset.constant, btn.dataset.label);
+        });
+      });
+
+      constantSlider.addEventListener('input', (e) => {
+        setGeometricConstant(e.target.value);
+      });
+
+      // --- View Mode & Action Buttons ---
+      btnModeWaves.addEventListener('click', () => {
+        state.viewMode = 'waves';
+        btnModeWaves.className =
+          'px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 shadow-[0_0_10px_rgba(0,240,255,0.2)]';
+        btnModeCavity.className =
+          'px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-400 hover:text-slate-200 border border-transparent';
+      });
+
+      btnModeCavity.addEventListener('click', () => {
+        state.viewMode = 'cavity';
+        btnModeCavity.className =
+          'px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 shadow-[0_0_10px_rgba(0,240,255,0.2)]';
+        btnModeWaves.className =
+          'px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-400 hover:text-slate-200 border border-transparent';
+      });
+
+      btnPulseInject.addEventListener('click', () => {
+        spawnWavepacket(true);
+      });
+
+      btnAutoSweep.addEventListener('click', () => {
+        state.autoSweep = !state.autoSweep;
+        btnAutoSweep.textContent = state.autoSweep ? 'Auto-Sweep: ON' : 'Auto-Sweep: OFF';
+        btnAutoSweep.className = state.autoSweep
+          ? 'px-2.5 py-1 rounded-md bg-amber-500/25 text-amber-200 border border-amber-400/60 transition-colors'
+          : 'px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/30 transition-colors';
+      });
+
+      // --- Main Animation Loop ---
+      let lastTimestamp = 0;
+      function animate(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+        lastTimestamp = timestamp;
+
+        updatePhysics(dt);
+        renderMainCanvas();
+        renderMarantzMeters();
+
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('resize', resizeCanvases);
+
+      window.onload = function () {
+        resizeCanvases();
+        setGeometricConstant('1.61803', 'φ = 1.618');
+        spawnWavepacket(true);
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
