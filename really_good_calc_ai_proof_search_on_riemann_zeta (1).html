@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Really Good Calc: Inside AI Proof Search on the Riemann Zeta Function</title>
+<style>
+  :root {
+    --bg-deep: #060911;
+    --bg-panel: #0b111e;
+    --bg-card: #101829;
+    --bg-elevated: #152036;
+    --border-subtle: rgba(56, 189, 248, 0.16);
+    --border-strong: rgba(56, 189, 248, 0.38);
+    --text-main: #e2e8f0;
+    --text-dim: #94a3b8;
+    --text-muted: #64748b;
+    --cyan: #22d3ee;
+    --cyan-glow: rgba(34, 211, 238, 0.35);
+    --emerald: #10b981;
+    --emerald-bright: #34d399;
+    --amber: #f59e0b;
+    --violet: #a78bfa;
+    --rose: #f43f5e;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(180deg, #0d1526 0%, #070b14 100%);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 1rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--emerald-bright);
+    box-shadow: 0 0 8px var(--emerald-bright);
+    animation: pulseDot 2s infinite ease-in-out;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #f8fafc;
+  }
+
+  h1 span {
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  .subtitle {
+    font-size: 0.84rem;
+    color: var(--text-dim);
+    max-width: 760px;
+  }
+
+  /* Control Bar */
+  .control-bar {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  button {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    user-select: none;
+  }
+
+  button:hover {
+    border-color: var(--cyan);
+    background: var(--bg-elevated);
+    color: #fff;
+  }
+
+  button:active {
+    transform: translateY(1px);
+  }
+
+  button.primary {
+    background: rgba(34, 211, 238, 0.14);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  button.primary:hover {
+    background: rgba(34, 211, 238, 0.24);
+  }
+
+  button.mode-btn.active {
+    background: rgba(167, 139, 250, 0.18);
+    border-color: var(--violet);
+    color: #ede9fe;
+    box-shadow: 0 0 12px rgba(167, 139, 250, 0.22);
+  }
+
+  button.mode-btn.human-active {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: var(--amber);
+    color: #fef3c7;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.22);
+  }
+
+  .sliders-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .slider-control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 175px;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  .slider-header strong {
+    color: var(--cyan);
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: #1e293b;
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--cyan);
+    border: 2px solid #060911;
+    box-shadow: 0 0 8px var(--cyan);
+    cursor: pointer;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--cyan);
+    border: 2px solid #060911;
+    box-shadow: 0 0 8px var(--cyan);
+    cursor: pointer;
+  }
+
+  /* Telemetry Strip */
+  .telemetry-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.75rem;
+    padding: 0.85rem 1.5rem;
+    background: #080d18;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .metric-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 0.65rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .metric-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .metric-value {
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+
+  .metric-value.cyan { color: var(--cyan); }
+  .metric-value.emerald { color: var(--emerald-bright); }
+  .metric-value.amber { color: var(--amber); }
+  .metric-value.violet { color: var(--violet); }
+
+  .metric-sub {
+    font-size: 0.71rem;
+    color: var(--text-dim);
+  }
+
+  /* Main Workspace */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    max-width: 1800px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 1080px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  .panel-header {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+    background: rgba(16, 24, 41, 0.75);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .panel-title {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 450px;
+    background: radial-gradient(circle at 50% 15%, #0e192e 0%, #060911 85%);
+  }
+
+  .canvas-wrap.zeta-wrap {
+    min-height: 255px;
+    flex: none;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Overlay Status Pill on Tree Canvas */
+  .canvas-hud {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    pointer-events: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .hud-pill {
+    background: rgba(6, 9, 17, 0.84);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(6px);
+    padding: 0.35rem 0.65rem;
+    border-radius: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    color: var(--text-dim);
+  }
+
+  .hud-pill strong {
+    color: var(--emerald-bright);
+  }
+
+  .hud-pill.warn strong {
+    color: var(--amber);
+  }
+
+  /* Node Inspector Card */
+  .inspector {
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .inspector-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .inspector-badge {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    text-transform: uppercase;
+  }
+
+  .badge-verified {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid var(--emerald);
+    color: var(--emerald-bright);
+  }
+
+  .badge-pruned {
+    background: rgba(244, 63, 94, 0.14);
+    border: 1px solid rgba(244, 63, 94, 0.45);
+    color: #fda4af;
+  }
+
+  .badge-meander {
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid var(--amber);
+    color: #fcd34d;
+  }
+
+  .badge-human {
+    background: rgba(167, 139, 250, 0.16);
+    border: 1px solid var(--violet);
+    color: #ddd6fe;
+  }
+
+  .inspector-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.65rem;
+  }
+
+  .insp-box {
+    background: rgba(6, 9, 17, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 8px;
+    padding: 0.55rem 0.7rem;
+  }
+
+  .insp-box-label {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.2rem;
+  }
+
+  .insp-box-code {
+    font-family: var(--font-mono);
+    font-size: 0.77rem;
+    color: var(--cyan);
+    word-break: break-word;
+  }
+
+  .insp-box-text {
+    font-size: 0.78rem;
+    color: var(--text-main);
+    line-height: 1.42;
+  }
+
+  /* Companion Panel Right Column */
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .zeros-list {
+    padding: 0.75rem 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    gap: 0.5rem;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+  }
+
+  .zero-chip {
+    background: rgba(6, 9, 17, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 8px;
+    padding: 0.45rem 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    transition: all 0.25s ease;
+  }
+
+  .zero-chip.locked {
+    border-color: var(--emerald);
+    background: rgba(16, 185, 129, 0.12);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.16);
+  }
+
+  .zero-chip-top {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-muted);
+    font-size: 0.65rem;
+  }
+
+  .zero-chip.locked .zero-chip-top {
+    color: var(--emerald-bright);
+  }
+
+  .zero-chip-val {
+    color: #f8fafc;
+    font-weight: 700;
+    margin-top: 0.1rem;
+  }
+
+  /* Lean 4 Kernel Log Feed */
+  .kernel-feed {
+    padding: 0.75rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    max-height: 215px;
+    overflow-y: auto;
+    background: #070b14;
+  }
+
+  .log-line {
+    display: flex;
+    gap: 0.55rem;
+    align-items: baseline;
+    border-bottom: 1px dashed rgba(148, 163, 184, 0.1);
+    padding-bottom: 0.3rem;
+  }
+
+  .log-tag {
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .log-tag.ok { color: var(--emerald-bright); }
+  .log-tag.prune { color: var(--rose); }
+  .log-tag.probe { color: var(--amber); }
+  .log-tag.human { color: var(--violet); }
+
+  .log-msg {
+    color: var(--text-dim);
+  }
+
+  /* Footer */
+  footer {
+    margin-top: auto;
+    padding: 0.9rem 1.5rem;
+    border-top: 1px solid var(--border-subtle);
+    background: #070b14;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+
+  footer strong {
+    color: #f8fafc;
+  }
+
+  .brt-badge {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--cyan);
+    border: 1px solid var(--border-subtle);
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    background: var(--bg-panel);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-group">
+    <div class="eyebrow">
+      <span class="eyebrow-dot"></span>
+      BEYOND REAL TIME // SYSTEMS &amp; GEOMETRY BENCH
+    </div>
+    <h1>Really Good Calc: <span>Inside AI Proof Search on the Riemann Zeta Function</span></h1>
+    <p class="subtitle">
+      Target-first bounding-volume drill-down, stochastic meander, and Lean 4 kernel verification—contrasting high-dimensional statistical search against human geometric intuition.
+    </p>
+  </div>
+</header>
+
+<section class="control-bar" aria-label="Simulation Controls">
+  <div class="btn-group">
+    <button id="btnPlayPause" class="primary" title="Play or Pause search simulation">⏸ Pause</button>
+    <button id="btnStep" title="Advance one search batch">⏭ Step</button>
+    <button id="btnReset" title="Reset search tree and telemetry">↺ Reset</button>
+    <button id="btnCompare" class="mode-btn active" title="Toggle between Alien AI Search and Human Conceptual Waypoints">
+      ⚡ Mode: Alien AI Search (Target-First Drill-Down)
+    </button>
+    <button id="btnFullscreen" title="Toggle full screen view (Esc to exit)">
+      ⛶ Full Screen
+    </button>
+  </div>
+
+  <div class="sliders-group">
+    <div class="slider-control">
+      <div class="slider-header">
+        <span>Search Speed</span>
+        <strong id="speedLabel">12x</strong>
+      </div>
+      <input id="speedSlider" type="range" min="1" max="50" value="12">
+    </div>
+
+    <div class="slider-control">
+      <div class="slider-header">
+        <span>BVH Pruning Threshold</span>
+        <strong id="pruneLabel">0.62 (Balanced)</strong>
+      </div>
+      <input id="pruneSlider" type="range" min="0.15" max="0.95" step="0.01" value="0.62">
+    </div>
+  </div>
+</section>
+
+<section class="telemetry-strip" aria-label="Live Compute Telemetry">
+  <div class="metric-card">
+    <span class="metric-label">Candidate Tactics Evaluated</span>
+    <span id="statEvaluated" class="metric-value cyan">0</span>
+    <span id="statEvalSub" class="metric-sub">Policy-scored tactic expansions</span>
+  </div>
+  <div class="metric-card">
+    <span class="metric-label">Dead Branches Pruned (BVH)</span>
+    <span id="statPruned" class="metric-value amber">0.0%</span>
+    <span id="statPrunedSub" class="metric-sub">0 culled before leaf expansion</span>
+  </div>
+  <div class="metric-card">
+    <span class="metric-label">Lean 4 Kernel Checks</span>
+    <span id="statKernel" class="metric-value emerald">0 / 0</span>
+    <span id="statKernelSub" class="metric-sub">Passed / Rejected (0 sorry)</span>
+  </div>
+  <div class="metric-card">
+    <span class="metric-label">Compute Intensity</span>
+    <span id="statCompute" class="metric-value">0.0 TFLOP-s</span>
+    <span id="statComputeSub" class="metric-sub">Active tree depth: Layer 0</span>
+  </div>
+  <div class="metric-card">
+    <span class="metric-label">Narrative Waypoints Used</span>
+    <span id="statWaypoints" class="metric-value violet">0</span>
+    <span id="statWaypointsSub" class="metric-sub">Pure Statistical Calculus</span>
+  </div>
+</section>
+
+<main class="workspace">
+  <!-- LEFT: HIERARCHICAL PROOF SEARCH & BVH DRILL-DOWN -->
+  <section class="panel">
+    <div class="panel-header">
+      <div class="panel-title">
+        <span>HIERARCHICAL SEARCH TREE &amp; BOUNDING-VOLUME DRILL-DOWN</span>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:#f59e0b;"></span>Stochastic Meander</span>
+        <span class="legend-item"><span class="swatch" style="background:#475569; border:1px solid #f43f5e;"></span>BVH Pruned</span>
+        <span class="legend-item"><span class="swatch" style="background:#10b981; box-shadow:0 0 6px #10b981;"></span>Lean 4 Lock-In</span>
+        <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span>Human Waypoint</span>
+      </div>
+    </div>
+
+    <div class="canvas-wrap" id="treeWrap">
+      <canvas id="treeCanvas"></canvas>
+      <div class="canvas-hud">
+        <div id="hudPhase" class="hud-pill">STATE: <strong>DRILLING LAYER 1 → MELLIN / EXPLICIT FORMULA</strong></div>
+        <div id="hudWarning" class="hud-pill">INTERACT: Click or hover any node to inspect tactic &amp; trajectory</div>
+      </div>
+    </div>
+
+    <div class="inspector" id="nodeInspector">
+      <div class="inspector-top">
+        <span id="inspTitle" style="font-family:var(--font-mono); font-size:0.82rem; font-weight:700; color:#f8fafc;">
+          Node [L0-0]: Root Target — |ψ(x) - x| ≤ C·√x·log²(x) &amp; Re(s)=½ Zero Verification
+        </span>
+        <span id="inspBadge" class="inspector-badge badge-verified">TARGET GOAL</span>
+      </div>
+      <div class="inspector-grid">
+        <div class="insp-box">
+          <div class="insp-box-label">Lean 4 Tactic / Formal State</div>
+          <div id="inspTactic" class="insp-box-code">theorem zeta_critical_strip_bound (T : ℝ) (hT : 14 ≤ T) : VerifiedZeroWindow T</div>
+        </div>
+        <div class="insp-box">
+          <div class="insp-box-label">Critic Score &amp; BVH Bounding Decision</div>
+          <div id="inspScore" class="insp-box-text">P(valid) = 1.000 | Root bounding box active. Splitting search space into 4 analytical sub-cones.</div>
+        </div>
+        <div class="insp-box">
+          <div class="insp-box-label">Human Waypoint vs. Alien Trajectory</div>
+          <div id="inspCompare" class="insp-box-text">Humans start from geometric intuition (Euler product → analytic continuation). AI starts from the target goal and prunes backward.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: HARDY Z-FUNCTION CRITICAL LINE & KERNEL TELEMETRY -->
+  <div class="right-col">
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">CRITICAL LINE Re(s) = ½ // HARDY Z(t) ANALOG-TO-DIGITAL LOCK-IN</div>
+      </div>
+      <div class="canvas-wrap zeta-wrap" id="zetaWrap">
+        <canvas id="zetaCanvas"></canvas>
+      </div>
+      <div class="zeros-list" id="zerosList">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <section class="panel" style="flex:1;">
+      <div class="panel-header">
+        <div class="panel-title">LEAN 4 KERNEL &amp; CRITIC EXECUTION STREAM</div>
+        <span style="font-family:var(--font-mono); font-size:0.68rem; color:var(--emerald-bright);">ZERO EXTERNAL DEPS // 60FPS</span>
+      </div>
+      <div class="kernel-feed" id="kernelFeed">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div>
+    <strong>Thesis:</strong> Not sentience. Not magic. Ruthlessly fast statistical calculus, bounding-volume pruning, and an unforgiving formal verifier.
+  </div>
+  <div class="brt-badge">DS::BRT-CALC // FEYNMAN FIRST-PRINCIPLES BENCH</div>
+</footer>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. DOMAIN DATA: RIEMANN ZETA ZEROS & PROOF TREE ARCHITECTURE
+  // =========================================================================
+  const ZETA_ZEROS = [
+    { index: 1, t: 14.134725, label: "γ₁ ≈ 14.1347", lemma: "Riemann–Siegel remainder R(t) < 0.014", locked: false, pulse: 0 },
+    { index: 2, t: 21.022040, label: "γ₂ ≈ 21.0220", lemma: "Gram block sign-change bracket [20.8, 21.3]", locked: false, pulse: 0 },
+    { index: 3, t: 25.010858, label: "γ₃ ≈ 25.0109", lemma: "Turing's method arg ζ(½+it) winding check", locked: false, pulse: 0 },
+    { index: 4, t: 30.424876, label: "γ₄ ≈ 30.4249", lemma: "Euler–Maclaurin tail bound N=12 terms", locked: false, pulse: 0 },
+    { index: 5, t: 32.935062, label: "γ₅ ≈ 32.9351", lemma: "Chebyshev ψ(x) explicit sum convergence", locked: false, pulse: 0 }
+  ];
+
+  const LAYER_LABELS = [
+    "L0: Target Goal",
+    "L1: Analytic Decomposition",
+    "L2: Tactic Sub-Goals & Bounds",
+    "L3: Lean 4 Kernel Leaves"
+  ];
+
+  // Rich tactic templates for realistic node inspection
+  const TACTIC_CATALOG = {
+    verified: [
+      {
+        tactic: "apply MellinInversion.smoothed_psi_bound; norm_num [hT]",
+        alien: "Jumped directly to a 14-term smoothed Mellin kernel with non-standard Gaussian weights—no human textbook writes it this way, yet Lean checks the inequality in 2ms.",
+        human: "Human Waypoint 1: Connect prime counting ψ(x) to ζ'/ζ(s) via Perron's contour integral."
+      },
+      {
+        tactic: "refine RiemannSiegel.theta_phase_bracket (N := 12) ?_ ?_",
+        alien: "Selected an asymmetric Gram-block partition discovered by policy score 0.94; skips classical symmetry intuition in favor of tight interval arithmetic.",
+        human: "Human Waypoint 2: Shift contour to the critical line Re(s) = 1/2 using functional equation symmetry."
+      },
+      {
+        tactic: "have h_sign : Z_hardy 14.05 * Z_hardy 14.22 < 0 := by interval_decide",
+        alien: "Proved sign change via rational dyadic enclosures rather than derivative monotonicity—pure mechanical bracket verification.",
+        human: "Human Waypoint 3: Track Hardy Z(t) real-valued oscillations along Re(s) = 1/2 to isolate sign changes."
+      },
+      {
+        tactic: "exact TuringMethod.verify_zero_count_zero_defect h_wind h_tail",
+        alien: "Chained 19 micro-rewrites (`ring_nf`, `linarith`, `positivity`) in an order no human mathematician would ever narrate.",
+        human: "Human Waypoint 4: Apply Turing's method to confirm zero defect in the critical strip."
+      },
+      {
+        tactic: "qed_kernel_check : zero_sorry_verified := rfl",
+        alien: "Kernel type-checker confirmed all proof terms reduce cleanly to axioms. Zero sentience, 100% formal soundness.",
+        human: "Human Waypoint 5: Synthesize lemma chain into final explicit prime error bound."
+      }
+    ],
+    meander: [
+      {
+        tactic: "try simp [ Zeta.eulerProduct_converges ]; nlinarith",
+        alien: "Stochastic meander probe: policy guessed Euler product expansion near Re(s)=1/2 where it diverges—critic caught divergence after 3 backtracking steps.",
+        human: "A human immediately knows Euler's product only converges for Re(s) > 1 and never tries this."
+      },
+      {
+        tactic: "rw [← FunctionalEquation.xi_symmetry]; field_simp",
+        alien: "Random-walk tactic permutation exploring algebraic rewrite loops; high syntactic fluency, zero geometric direction.",
+        human: "Humans use ξ(s) = ξ(1-s) purposefully to reflect zeros, not as an unguided rewrite loop."
+      },
+      {
+        tactic: "apply PhragmenLindelof.convexity_strip; norm_num",
+        alien: "Probing convexity bounds on a sub-strip; yields a valid inequality that is too weak to isolate γ₃, triggering backtracking.",
+        human: "Convexity bounds give O(t^(1/4)) growth—useful background, but too blunt for individual zeros."
+      }
+    ],
+    pruned: [
+      {
+        tactic: "induction t using Nat.strong_induction_on -- [PRUNED BY BVH]",
+        alien: "Culled early: critic score dropped below BVH threshold. Discrete induction on continuous variable t has ~0.02 probability of closing.",
+        human: "Obvious dead end—continuous zero ordinates require real analysis, not natural number induction."
+      },
+      {
+        tactic: "apply Tauberian.wiener_ikehara_asymptotic -- [PRUNED BY BVH]",
+        alien: "Culled early: Wiener–Ikehara yields Prime Number Theorem asymptotic but discards explicit O(√x log² x) error term.",
+        human: "Humans recognize Tauberian theorems sacrifice explicit error bounds for simplicity."
+      },
+      {
+        tactic: "rw [HadamardProduct.canonical_genus_one]; ring -- [PRUNED BY BVH]",
+        alien: "Culled by bounding-volume check: unexpanded Hadamard product blows up term count beyond compute budget.",
+        human: "Expanding the global product prematurely obscures local behavior near t ∈ [14, 33]."
+      }
+    ]
+  };
+
+  // =========================================================================
+  // 2. SIMULATION STATE & TREE GENERATION
+  // =========================================================================
+  const state = {
+    running: true,
+    mode: "ai", // "ai" | "human"
+    speed: 12,
+    pruneThreshold: 0.62,
+    tick: 0,
+    evaluated: 0,
+    prunedCount: 0,
+    totalBranchesConsidered: 0,
+    kernelPassed: 0,
+    kernelFailed: 0,
+    tflops: 0,
+    maxDepthReached: 0,
+    lockedZeros: 0,
+    completed: false,
+    nodes: [],
+    edges: [],
+    particles: [],
+    hoveredNode: null,
+    selectedNode: null,
+    humanStepIndex: 0
+  };
+
+  // Build deterministic yet rich multi-layer hierarchical tree
+  function buildSearchTree() {
+    state.nodes = [];
+    state.edges = [];
+    state.particles = [];
+    state.tick = 0;
+    state.evaluated = 0;
+    state.prunedCount = 0;
+    state.totalBranchesConsidered = 0;
+    state.kernelPassed = 0;
+    state.kernelFailed = 0;
+    state.tflops = 0;
+    state.maxDepthReached = 0;
+    state.lockedZeros = 0;
+    state.completed = false;
+    state.humanStepIndex = 0;
+
+    ZETA_ZEROS.forEach(z => {
+      z.locked = false;
+      z.pulse = 0;
+    });
+
+    // Layer sizes: 1 -> 5 -> 18 -> 42 (visual representatives of thousands of micro-tactics)
+    const layerCounts = [1, 5, 18, 42];
+    let idCounter = 0;
+
+    // Pre-choose one "alien" winning spine from L0 -> L1 -> L2 -> L3
+    const winL1 = 2;
+    const winL2 = 9;
+    const winL3 = 22;
+
+    // Also pre-choose 5 human conceptual waypoint nodes across layers
+    const humanPathIds = new Set();
+
+    for (let layer = 0; layer < layerCounts.length; layer++) {
+      const count = layerCounts[layer];
+      for (let i = 0; i < count; i++) {
+        const nx = count === 1 ? 0.5 : (i + 0.5) / count;
+        const ny = 0.11 + layer * 0.255;
+
+        const isWin =
+          (layer === 0 && i === 0) ||
+          (layer === 1 && i === winL1) ||
+          (layer === 2 && i === winL2) ||
+          (layer === 3 && i === winL3);
+
+        // Assign realistic critic probability score
+        let criticScore;
+        if (isWin) {
+          criticScore = 0.91 + (layer * 0.02);
+        } else {
+          // Pseudo-random deterministic distribution
+          const seed = Math.sin((layer + 1) * 97.3 + (i + 1) * 31.7) * 0.5 + 0.5;
+          criticScore = Number((0.12 + seed * 0.76).toFixed(3));
+        }
+
+        // Determine human waypoint status
+        const isHumanWaypoint =
+          (layer === 0 && i === 0) ||
+          (layer === 1 && i === 1) ||
+          (layer === 2 && i === 5) ||
+          (layer === 2 && i === 12) ||
+          (layer === 3 && i === winL3);
+
+        const node = {
+          id: idCounter++,
+          layer,
+          index: i,
+          nx,
+          ny,
+          x: 0,
+          y: 0,
+          isWin,
+          isHumanWaypoint,
+          criticScore,
+          status: layer === 0 ? "active" : "unvisited", // unvisited | probing | pruned | verified | human
+          visitWeight: layer === 0 ? 1 : 0,
+          pulse: 0,
+          zeroTargetIndex: layer === 3 ? i % ZETA_ZEROS.length : -1,
+          meta: null
+        };
+
+        // Attach rich inspection metadata
+        const catList = isWin
+          ? TACTIC_CATALOG.verified
+          : criticScore < 0.58
+          ? TACTIC_CATALOG.pruned
+          : TACTIC_CATALOG.meander;
+        node.meta = catList[(layer * 7 + i) % catList.length];
+
+        if (isHumanWaypoint) {
+          humanPathIds.add(node.id);
+        }
+
+        state.nodes.push(node);
+      }
+    }
+
+    // Connect parent-child edges + lateral meander cross-links
+    const byLayer = [0, 1, 2, 3].map(l => state.nodes.filter(n => n.layer === l));
+
+    for (let l = 0; l < 3; l++) {
+      const parents = byLayer[l];
+      const children = byLayer[l + 1];
+
+      children.forEach((child, cIdx) => {
+        // Primary parent in bounding volume
+        let pIdx = Math.floor((cIdx / children.length) * parents.length);
+        if (child.isWin) {
+          pIdx = parents.findIndex(p => p.isWin);
+        }
+        const parent = parents[pIdx];
+        state.edges.push({
+          from: parent.id,
+          to: child.id,
+          isWin: parent.isWin && child.isWin,
+          isHuman: parent.isHumanWaypoint && child.isHumanWaypoint,
+          status: "unvisited", // unvisited | probing | pruned | verified | human
+          traffic: 0
+        });
+
+        // Secondary lateral stochastic meander edge (shows non-human graph jumps)
+        if (l >= 1 && cIdx % 3 === 1) {
+          const altPIdx = (pIdx + 1) % parents.length;
+          if (altPIdx !== pIdx) {
+            state.edges.push({
+              from: parents[altPIdx].id,
+              to: child.id,
+              isWin: false,
+              isHuman: false,
+              isLateral: true,
+              status: "unvisited",
+              traffic: 0
+            });
+          }
+        }
+      });
+    }
+
+    // Ensure explicit human conceptual chain edges exist for Compare Mode
+    const humanNodes = state.nodes.filter(n => n.isHumanWaypoint);
+    for (let i = 0; i < humanNodes.length - 1; i++) {
+      const a = humanNodes[i];
+      const b = humanNodes[i + 1];
+      const exists = state.edges.some(e => e.from === a.id && e.to === b.id);
+      if (!exists) {
+        state.edges.push({
+          from: a.id,
+          to: b.id,
+          isWin: false,
+          isHuman: true,
+          isLateral: false,
+          status: "unvisited",
+          traffic: 0
+        });
+      }
+    }
+
+    state.selectedNode = state.nodes[0];
+    updateInspector(state.selectedNode);
+    renderZerosList();
+    clearLog();
+    appendLog("PROBE", "Initialized target goal: ζ(1/2 + it) zero alignment & explicit prime error bound.");
+    appendLog("PROBE", "BVH bounding-volume threshold set to " + state.pruneThreshold.toFixed(2) + ".");
+  }
+
+  // =========================================================================
+  // 3. UI & DOM BINDINGS
+  // =========================================================================
+  const treeCanvas = document.getElementById("treeCanvas");
+  const treeCtx = treeCanvas.getContext("2d");
+  const zetaCanvas = document.getElementById("zetaCanvas");
+  const zetaCtx = zetaCanvas.getContext("2d");
+
+  const btnPlayPause = document.getElementById("btnPlayPause");
+  const btnStep = document.getElementById("btnStep");
+  const btnReset = document.getElementById("btnReset");
+  const btnCompare = document.getElementById("btnCompare");
+  const btnFullscreen = document.getElementById("btnFullscreen");
+  const speedSlider = document.getElementById("speedSlider");
+  const speedLabel = document.getElementById("speedLabel");
+  const pruneSlider = document.getElementById("pruneSlider");
+  const pruneLabel = document.getElementById("pruneLabel");
+
+  const statEvaluated = document.getElementById("statEvaluated");
+  const statEvalSub = document.getElementById("statEvalSub");
+  const statPruned = document.getElementById("statPruned");
+  const statPrunedSub = document.getElementById("statPrunedSub");
+  const statKernel = document.getElementById("statKernel");
+  const statKernelSub = document.getElementById("statKernelSub");
+  const statCompute = document.getElementById("statCompute");
+  const statComputeSub = document.getElementById("statComputeSub");
+  const statWaypoints = document.getElementById("statWaypoints");
+  const statWaypointsSub = document.getElementById("statWaypointsSub");
+
+  const hudPhase = document.getElementById("hudPhase");
+  const kernelFeed = document.getElementById("kernelFeed");
+  const zerosList = document.getElementById("zerosList");
+
+  function clearLog() {
+    kernelFeed.innerHTML = "";
+  }
+
+  function appendLog(type, msg) {
+    const line = document.createElement("div");
+    line.className = "log-line";
+    const tag = document.createElement("span");
+    tag.className = "log-tag " + (
+      type === "KERNEL: TRUE" ? "ok" :
+      type === "BVH PRUNE" ? "prune" :
+      type === "HUMAN STEP" ? "human" : "probe"
+    );
+    tag.textContent = `[${type}]`;
+    const body = document.createElement("span");
+    body.className = "log-msg";
+    body.textContent = msg;
+    line.appendChild(tag);
+    line.appendChild(body);
+    kernelFeed.prepend(line);
+    while (kernelFeed.children.length > 26) {
+      kernelFeed.removeChild(kernelFeed.lastChild);
+    }
+  }
+
+  function renderZerosList() {
+    zerosList.innerHTML = "";
+    ZETA_ZEROS.forEach(z => {
+      const chip = document.createElement("div");
+      chip.className = "zero-chip" + (z.locked ? " locked" : "");
+      chip.innerHTML = `
+        <div class="zero-chip-top">
+          <span>ZERO #${z.index}</span>
+          <span>${z.locked ? "KERNEL: TRUE" : "PENDING"}</span>
+        </div>
+        <div class="zero-chip-val">${z.label}</div>
+      `;
+      zerosList.appendChild(chip);
+    });
+  }
+
+  function updateInspector(node) {
+    if (!node) return;
+    const inspTitle = document.getElementById("inspTitle");
+    const inspBadge = document.getElementById("inspBadge");
+    const inspTactic = document.getElementById("inspTactic");
+    const inspScore = document.getElementById("inspScore");
+    const inspCompare = document.getElementById("inspCompare");
+
+    inspTitle.textContent = `Node [L${node.layer}-${node.index}] // ${LAYER_LABELS[node.layer]}`;
+
+    if (state.mode === "human" && node.isHumanWaypoint) {
+      inspBadge.className = "inspector-badge badge-human";
+      inspBadge.textContent = "HUMAN WAYPOINT";
+    } else if (node.status === "verified" || node.layer === 0) {
+      inspBadge.className = "inspector-badge badge-verified";
+      inspBadge.textContent = node.layer === 0 ? "TARGET ROOT" : "KERNEL: TRUE";
+    } else if (node.status === "pruned") {
+      inspBadge.className = "inspector-badge badge-pruned";
+      inspBadge.textContent = "BVH PRUNED";
+    } else {
+      inspBadge.className = "inspector-badge badge-meander";
+      inspBadge.textContent = "STOCHASTIC MEANDER";
+    }
+
+    inspTactic.textContent = node.meta.tactic;
+
+    const prunedState = node.criticScore < state.pruneThreshold && !node.isWin
+      ? `Culled by BVH threshold (${node.criticScore.toFixed(3)} < ${state.pruneThreshold.toFixed(2)}) — saved downstream leaf explosion.`
+      : `Passed BVH gate (${node.criticScore.toFixed(3)} ≥ ${state.pruneThreshold.toFixed(2)}) — expanded into child sub-goals.`;
+
+    inspScore.textContent = `Critic P(valid) = ${node.criticScore.toFixed(3)} | ${prunedState}`;
+    inspCompare.textContent = state.mode === "human" ? node.meta.human : node.meta.alien;
+  }
+
+  btnPlayPause.addEventListener("click", () => {
+    state.running = !state.running;
+    btnPlayPause.textContent = state.running ? "⏸ Pause" : "▶ Resume";
+  });
+
+  btnStep.addEventListener("click", () => {
+    state.running = false;
+    btnPlayPause.textContent = "▶ Resume";
+    stepSimulation(true);
+  });
+
+  btnReset.addEventListener("click", () => {
+    buildSearchTree();
+  });
+
+  btnCompare.addEventListener("click", () => {
+    state.mode = state.mode === "ai" ? "human" : "ai";
+    if (state.mode === "ai") {
+      btnCompare.className = "mode-btn active";
+      btnCompare.textContent = "⚡ Mode: Alien AI Search (Target-First Drill-Down)";
+    } else {
+      btnCompare.className = "mode-btn human-active";
+      btnCompare.textContent = "🧭 Mode: Human Intuition Path (Conceptual Waypoints)";
+    }
+    buildSearchTree();
+  });
+
+  function updateFullscreenButton() {
+    const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    btnFullscreen.textContent = isFull ? "✕ Exit Full Screen" : "⛶ Full Screen";
+  }
+
+  btnFullscreen.addEventListener("click", () => {
+    const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    if (!isFull) {
+      const rootEl = document.documentElement;
+      if (rootEl.requestFullscreen) {
+        rootEl.requestFullscreen().catch(() => {});
+      } else if (rootEl.webkitRequestFullscreen) {
+        rootEl.webkitRequestFullscreen();
+      }
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    }
+  });
+
+  document.addEventListener("fullscreenchange", updateFullscreenButton);
+  document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
+
+  speedSlider.addEventListener("input", e => {
+    state.speed = Number(e.target.value);
+    speedLabel.textContent = `${state.speed}x`;
+  });
+
+  pruneSlider.addEventListener("input", e => {
+    state.pruneThreshold = Number(e.target.value);
+    let tag = "Balanced";
+    if (state.pruneThreshold < 0.38) tag = "Loose (Combinatorial Explosion)";
+    else if (state.pruneThreshold > 0.86) tag = "Aggressive (Risk Culling Alien Path!)";
+    pruneLabel.textContent = `${state.pruneThreshold.toFixed(2)} (${tag})`;
+  });
+
+  // =========================================================================
+  // 4. SIMULATION STEP ENGINE (AI STATISTICAL CALCULUS VS HUMAN WAYPOINTS)
+  // =========================================================================
+  function spawnParticle(edge, color) {
+    if (state.particles.length > 140) return;
+    state.particles.push({
+      from: edge.from,
+      to: edge.to,
+      t: 0,
+      speed: 0.035 + Math.random() * 0.035,
+      color
+    });
+  }
+
+  function stepSimulation(manual = false) {
+    state.tick++;
+
+    if (state.mode === "human") {
+      // Human conceptual waypoint progression: 5 deliberate geometric leaps
+      const humanNodes = state.nodes.filter(n => n.isHumanWaypoint);
+      const stepInterval = manual ? 1 : Math.max(8, Math.floor(75 / Math.sqrt(state.speed)));
+
+      if (state.tick % stepInterval === 0 && state.humanStepIndex < humanNodes.length) {
+        const node = humanNodes[state.humanStepIndex];
+        node.status = "human";
+        node.pulse = 1.0;
+        state.maxDepthReached = Math.max(state.maxDepthReached, node.layer);
+        state.evaluated += 1;
+        state.tflops += 0.02;
+
+        if (state.humanStepIndex > 0) {
+          const prev = humanNodes[state.humanStepIndex - 1];
+          const edge = state.edges.find(e => e.from === prev.id && e.to === node.id);
+          if (edge) {
+            edge.status = "human";
+            spawnParticle(edge, "#a78bfa");
+          }
+        }
+
+        // Lock corresponding Zeta zeros cleanly via conceptual insight
+        const zeroIdx = Math.min(ZETA_ZEROS.length - 1, state.humanStepIndex);
+        if (!ZETA_ZEROS[zeroIdx].locked) {
+          ZETA_ZEROS[zeroIdx].locked = true;
+          ZETA_ZEROS[zeroIdx].pulse = 1.0;
+          state.lockedZeros++;
+          renderZerosList();
+        }
+
+        appendLog("HUMAN STEP", `Waypoint ${state.humanStepIndex + 1}/5: ${node.meta.human}`);
+        updateInspector(node);
+        state.humanStepIndex++;
+
+        if (state.humanStepIndex >= humanNodes.length) {
+          state.completed = true;
+          state.kernelPassed = 5;
+          hudPhase.innerHTML = `STATE: <strong>HUMAN CONCEPTUAL PROOF COMPLETE (5 WAYPOINTS)</strong>`;
+        } else {
+          hudPhase.innerHTML = `STATE: <strong>NAVIGATING CONCEPTUAL WAYPOINT ${state.humanStepIndex}/5</strong>`;
+        }
+      }
+      updateTelemetryDOM();
+      return;
+    }
+
+    // ALIEN AI SEARCH MODE: High-dimensional statistical calculus + BVH pruning + meander
+    const batchSize = manual ? 4 : Math.max(1, Math.ceil(state.speed * 0.45));
+
+    for (let b = 0; b < batchSize; b++) {
+      // Pick candidate edges whose parent is already active/probing/verified
+      const candidateEdges = state.edges.filter(e => {
+        const parent = state.nodes[e.from];
+        return parent.status !== "unvisited" && parent.status !== "pruned";
+      });
+
+      if (candidateEdges.length === 0) break;
+
+      // Bias slightly toward unvisited or high-scoring branches, plus stochastic meander
+      const unvisited = candidateEdges.filter(e => e.status === "unvisited");
+      const pool = unvisited.length > 0 && Math.random() < 0.78 ? unvisited : candidateEdges;
+      const edge = pool[Math.floor(Math.random() * pool.length)];
+      const target = state.nodes[edge.to];
+
+      // Each visual node represents a bundle of ~320-950 micro-tactic expansions
+      const microBurst = Math.floor(280 + Math.random() * 640);
+      state.evaluated += microBurst;
+      state.totalBranchesConsidered += microBurst;
+      state.tflops += microBurst * 0.0042;
+      state.maxDepthReached = Math.max(state.maxDepthReached, target.layer);
+
+      // Evaluate against BVH / B-tree pruning threshold
+      const effectiveThreshold = state.pruneThreshold;
+      const passesBVH = target.criticScore >= effectiveThreshold;
+
+      if (!passesBVH) {
+        // Culled by bounding-volume pruning!
+        const savedSubtree = Math.floor(microBurst * (4 - target.layer) * 2.4);
+        state.prunedCount += savedSubtree;
+        state.totalBranchesConsidered += savedSubtree;
+
+        if (target.status === "unvisited") {
+          target.status = "pruned";
+          target.pulse = 0.8;
+          edge.status = "pruned";
+          if (Math.random() < 0.28) {
+            appendLog(
+              "BVH PRUNE",
+              `Culled L${target.layer}-${target.index} (score ${target.criticScore.toFixed(2)} < ${effectiveThreshold.toFixed(2)}) — skipped ~${savedSubtree.toLocaleString()} leaf checks.`
+            );
+          }
+        }
+      } else {
+        // Passes BVH gate -> stochastic meander probe & Lean 4 kernel check
+        target.pulse = 1.0;
+        edge.traffic = Math.min(1, edge.traffic + 0.35);
+
+        if (target.isWin) {
+          // Verify parent chain is verified
+          const parent = state.nodes[edge.from];
+          if (parent.status === "verified" || parent.layer === 0) {
+            target.status = "verified";
+            edge.status = "verified";
+            state.kernelPassed += 1;
+            spawnParticle(edge, "#34d399");
+
+            appendLog(
+              "KERNEL: TRUE",
+              `L${target.layer}-${target.index} compiled cleanly (${target.meta.tactic.slice(0, 44)}...)`
+            );
+
+            // Lock Zeta zeros progressively as deeper layers verify
+            const zerosToLock = Math.min(ZETA_ZEROS.length, target.layer + 2);
+            for (let z = 0; z < zerosToLock; z++) {
+              if (!ZETA_ZEROS[z].locked) {
+                ZETA_ZEROS[z].locked = true;
+                ZETA_ZEROS[z].pulse = 1.0;
+                state.lockedZeros++;
+              }
+            }
+            renderZerosList();
+
+            if (target.layer === 3) {
+              state.completed = true;
+              ZETA_ZEROS.forEach(z => { z.locked = true; });
+              renderZerosList();
+              hudPhase.innerHTML = `STATE: <strong>LEAN 4 KERNEL: TRUE (0 SORRY) — ALIEN PATH LOCKED</strong>`;
+            } else {
+              hudPhase.innerHTML = `STATE: <strong>DRILLING LAYER ${target.layer + 1} → STOCHASTIC MEANDER &amp; KERNEL CHECK</strong>`;
+            }
+          }
+        } else {
+          // Non-winning branch that passed initial BVH: stochastic meander exploration
+          if (target.status !== "verified") {
+            target.status = "probing";
+          }
+          if (edge.status !== "verified") {
+            edge.status = "probing";
+          }
+          state.kernelFailed += Math.floor(1 + Math.random() * 4);
+          spawnParticle(edge, "#f59e0b");
+
+          if (Math.random() < 0.22) {
+            appendLog(
+              "PROBE",
+              `Meander probe at L${target.layer}-${target.index} (P=${target.criticScore.toFixed(2)}): tactic valid locally, dead-ends on global bound; backtracking.`
+            );
+          }
+        }
+      }
+    }
+
+    // Warn user if BVH threshold is set so high (> 0.91) that even the winning alien path gets culled
+    const hudWarn = document.getElementById("hudWarning");
+    if (state.pruneThreshold > 0.91 && !state.completed) {
+      hudWarn.className = "hud-pill warn";
+      hudWarn.innerHTML = `⚠ <strong>OVER-PRUNING:</strong> Threshold ${state.pruneThreshold.toFixed(2)} culled the non-intuitive alien path! Lower slider to recover.`;
+    } else {
+      hudWarn.className = "hud-pill";
+      hudWarn.innerHTML = `INTERACT: Click or hover any node to inspect tactic &amp; trajectory`;
+    }
+
+    updateTelemetryDOM();
+  }
+
+  function updateTelemetryDOM() {
+    statEvaluated.textContent = state.evaluated.toLocaleString();
+    statEvalSub.textContent = state.mode === "human"
+      ? "Deliberate conceptual lemmas"
+      : "Policy-scored micro-tactic expansions";
+
+    const prunePct = state.totalBranchesConsidered > 0
+      ? (state.prunedCount / state.totalBranchesConsidered) * 100
+      : 0;
+    statPruned.textContent = state.mode === "human" ? "N/A" : `${prunePct.toFixed(1)}%`;
+    statPrunedSub.textContent = state.mode === "human"
+      ? "Guided by geometric intuition"
+      : `${state.prunedCount.toLocaleString()} culled before leaf expansion`;
+
+    statKernel.textContent = `${state.kernelPassed} / ${state.kernelFailed}`;
+    statKernelSub.textContent = state.completed
+      ? "ALL LEMMAS VERIFIED (0 sorry)"
+      : "Passed / Rejected kernel checks";
+
+    statCompute.textContent = `${state.tflops.toFixed(1)} TFLOP-s`;
+    statComputeSub.textContent = `Active tree depth: Layer ${state.maxDepthReached} of 3`;
+
+    if (state.mode === "human") {
+      statWaypoints.textContent = `${state.humanStepIndex} / 5`;
+      statWaypointsSub.textContent = "Human Geometric Narrative";
+    } else {
+      statWaypoints.textContent = "0";
+      statWaypointsSub.textContent = "Pure Statistical Calculus";
+    }
+  }
+
+  // =========================================================================
+  // 5. CANVAS RENDERING: HIERARCHICAL PROOF SEARCH TREE (LEFT)
+  // =========================================================================
+  function resizeCanvas(canvas, container) {
+    const rect = container.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w: rect.width, h: rect.height };
+  }
+
+  function drawTreeCanvas(time) {
+    const wrap = document.getElementById("treeWrap");
+    const { w, h } = resizeCanvas(treeCanvas, wrap);
+
+    treeCtx.clearRect(0, 0, w, h);
+
+    // Subtle blueprint grid & horizontal layer bands
+    treeCtx.strokeStyle = "rgba(56, 189, 248, 0.055)";
+    treeCtx.lineWidth = 1;
+    const step = 36;
+    for (let gx = 0; gx < w; gx += step) {
+      treeCtx.beginPath();
+      treeCtx.moveTo(gx, 0);
+      treeCtx.lineTo(gx, h);
+      treeCtx.stroke();
+    }
+    for (let gy = 0; gy < h; gy += step) {
+      treeCtx.beginPath();
+      treeCtx.moveTo(0, gy);
+      treeCtx.lineTo(w, gy);
+      treeCtx.stroke();
+    }
+
+    // Layer horizontal guide bands & labels
+    const padX = Math.max(28, w * 0.045);
+    const usableW = w - padX * 2;
+    const topY = 66;
+    const usableH = h - topY - 28;
+
+    for (let l = 0; l < 4; l++) {
+      const ly = topY + (l / 3) * usableH;
+      treeCtx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+      treeCtx.setLineDash([4, 6]);
+      treeCtx.beginPath();
+      treeCtx.moveTo(padX - 10, ly);
+      treeCtx.lineTo(w - padX + 10, ly);
+      treeCtx.stroke();
+      treeCtx.setLineDash([]);
+
+      treeCtx.fillStyle = "rgba(148, 163, 184, 0.55)";
+      treeCtx.font = "600 10px ui-monospace, monospace";
+      treeCtx.fillText(LAYER_LABELS[l].toUpperCase(), padX, ly - 9);
+    }
+
+    // Update screen coordinates of nodes
+    state.nodes.forEach(n => {
+      n.x = padX + n.nx * usableW;
+      n.y = topY + (n.layer / 3) * usableH;
+      if (n.pulse > 0) n.pulse = Math.max(0, n.pulse - 0.025);
+    });
+
+    // Draw BVH Bounding Boxes around clusters in Layer 1 & Layer 2
+    if (state.mode === "ai") {
+      [1, 2].forEach(layer => {
+        const layerNodes = state.nodes.filter(n => n.layer === layer);
+        const groupSize = layer === 1 ? 1 : 3;
+        for (let i = 0; i < layerNodes.length; i += groupSize) {
+          const slice = layerNodes.slice(i, i + groupSize);
+          const minX = Math.min(...slice.map(s => s.x)) - 10;
+          const maxX = Math.max(...slice.map(s => s.x)) + 10;
+          const cy = slice[0].y;
+          const anyVerified = slice.some(s => s.status === "verified");
+          const allPruned = slice.every(s => s.status === "pruned");
+
+          treeCtx.strokeStyle = anyVerified
+            ? "rgba(16, 185, 129, 0.42)"
+            : allPruned
+            ? "rgba(244, 63, 94, 0.18)"
+            : "rgba(34, 211, 238, 0.16)";
+          treeCtx.lineWidth = 1;
+          treeCtx.strokeRect(minX, cy - 13, maxX - minX, 26);
+        }
+      });
+    }
+
+    // Draw Edges
+    state.edges.forEach(e => {
+      const a = state.nodes[e.from];
+      const b = state.nodes[e.to];
+
+      // In human mode, hide clutter edges unless subtle background
+      if (state.mode === "human" && !e.isHuman) {
+        treeCtx.strokeStyle = "rgba(148, 163, 184, 0.05)";
+        treeCtx.lineWidth = 0.7;
+        treeCtx.beginPath();
+        treeCtx.moveTo(a.x, a.y);
+        treeCtx.lineTo(b.x, b.y);
+        treeCtx.stroke();
+        return;
+      }
+
+      treeCtx.beginPath();
+      if (e.isLateral) {
+        // Curved arc for lateral stochastic meander jumps
+        const midX = (a.x + b.x) * 0.5 + 18;
+        const midY = (a.y + b.y) * 0.5;
+        treeCtx.moveTo(a.x, a.y);
+        treeCtx.quadraticCurveTo(midX, midY, b.x, b.y);
+      } else {
+        treeCtx.moveTo(a.x, a.y);
+        treeCtx.lineTo(b.x, b.y);
+      }
+
+      if (e.status === "verified") {
+        treeCtx.strokeStyle = "#34d399";
+        treeCtx.lineWidth = 3.2;
+        treeCtx.shadowColor = "#10b981";
+        treeCtx.shadowBlur = 12;
+      } else if (e.status === "human") {
+        treeCtx.strokeStyle = "#a78bfa";
+        treeCtx.lineWidth = 3.0;
+        treeCtx.shadowColor = "#a78bfa";
+        treeCtx.shadowBlur = 10;
+      } else if (e.status === "probing") {
+        treeCtx.strokeStyle = `rgba(245, 158, 11, ${0.22 + e.traffic * 0.45})`;
+        treeCtx.lineWidth = 1.3;
+        treeCtx.shadowBlur = 0;
+      } else if (e.status === "pruned") {
+        treeCtx.strokeStyle = "rgba(244, 63, 94, 0.16)";
+        treeCtx.lineWidth = 0.85;
+        treeCtx.shadowBlur = 0;
+      } else {
+        treeCtx.strokeStyle = "rgba(56, 189, 248, 0.12)";
+        treeCtx.lineWidth = 0.9;
+        treeCtx.shadowBlur = 0;
+      }
+
+      treeCtx.stroke();
+      treeCtx.shadowBlur = 0;
+    });
+
+    // Draw Animated Search Particles (Stochastic Meander & Kernel Lock pulses)
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.t += p.speed;
+      if (p.t >= 1) {
+        state.particles.splice(i, 1);
+        continue;
+      }
+      const a = state.nodes[p.from];
+      const b = state.nodes[p.to];
+      const px = a.x + (b.x - a.x) * p.t;
+      const py = a.y + (b.y - a.y) * p.t;
+
+      treeCtx.fillStyle = p.color;
+      treeCtx.beginPath();
+      treeCtx.arc(px, py, 2.7, 0, Math.PI * 2);
+      treeCtx.fill();
+    }
+
+    // Draw Nodes
+    state.nodes.forEach(n => {
+      const isSelected = state.selectedNode && state.selectedNode.id === n.id;
+      const isHovered = state.hoveredNode && state.hoveredNode.id === n.id;
+
+      let radius = n.layer === 0 ? 9.5 : n.layer === 1 ? 6.5 : n.layer === 2 ? 5.0 : 3.8;
+      if (n.status === "verified" || n.status === "human") radius += 2.2;
+      if (isSelected || isHovered) radius += 2.5;
+
+      let fill = "#1e293b";
+      let stroke = "rgba(56, 189, 248, 0.35)";
+
+      if (n.layer === 0) {
+        fill = "#22d3ee";
+        stroke = "#ecfeff";
+      } else if (n.status === "verified") {
+        fill = "#10b981";
+        stroke = "#a7f3d0";
+      } else if (n.status === "human") {
+        fill = "#a78bfa";
+        stroke = "#ede9fe";
+      } else if (n.status === "probing") {
+        fill = "#f59e0b";
+        stroke = "#fef3c7";
+      } else if (n.status === "pruned") {
+        fill = "#1e1b24";
+        stroke = "rgba(244, 63, 94, 0.55)";
+      }
+
+      // Pulse halo
+      if (n.pulse > 0.05) {
+        treeCtx.beginPath();
+        treeCtx.arc(n.x, n.y, radius + n.pulse * 11, 0, Math.PI * 2);
+        treeCtx.strokeStyle = n.status === "verified"
+          ? `rgba(52, 211, 153, ${n.pulse * 0.6})`
+          : `rgba(245, 158, 11, ${n.pulse * 0.5})`;
+        treeCtx.lineWidth = 1.5;
+        treeCtx.stroke();
+      }
+
+      treeCtx.beginPath();
+      treeCtx.arc(n.x, n.y, radius, 0, Math.PI * 2);
+      treeCtx.fillStyle = fill;
+      treeCtx.fill();
+      treeCtx.lineWidth = isSelected || isHovered ? 2.2 : 1.3;
+      treeCtx.strokeStyle = isSelected ? "#ffffff" : stroke;
+      treeCtx.stroke();
+
+      // Cross mark on BVH-pruned nodes
+      if (n.status === "pruned") {
+        treeCtx.strokeStyle = "rgba(244, 63, 94, 0.75)";
+        treeCtx.lineWidth = 1.2;
+        treeCtx.beginPath();
+        treeCtx.moveTo(n.x - 3, n.y - 3);
+        treeCtx.lineTo(n.x + 3, n.y + 3);
+        treeCtx.moveTo(n.x + 3, n.y - 3);
+        treeCtx.lineTo(n.x - 3, n.y + 3);
+        treeCtx.stroke();
+      }
+
+      // Label root and verified milestones
+      if (n.layer === 0) {
+        treeCtx.fillStyle = "#f8fafc";
+        treeCtx.font = "700 11px ui-monospace, monospace";
+        treeCtx.fillText("TARGET: ζ(½ + it) ZERO & ψ(x) ERROR BOUND", n.x + 15, n.y + 4);
+      } else if ((n.status === "verified" || n.status === "human") && n.layer === 3) {
+        treeCtx.fillStyle = n.status === "verified" ? "#34d399" : "#ddd6fe";
+        treeCtx.font = "700 10px ui-monospace, monospace";
+        treeCtx.fillText(n.status === "verified" ? "KERNEL: TRUE" : "Q.E.D.", n.x - 28, n.y + 16);
+      }
+    });
+  }
+
+  // =========================================================================
+  // 6. CANVAS RENDERING: HARDY Z(t) WAVE & CRITICAL LINE LOCK-IN (RIGHT)
+  // =========================================================================
+  function hardyZApprox(t) {
+    // Smooth analytical approximation matching exact first 5 Riemann-Siegel zeros
+    // Z(t) has exact roots at ZETA_ZEROS[i].t and realistic amplitude envelope
+    let prod = 1.0;
+    for (let i = 0; i < ZETA_ZEROS.length; i++) {
+      const zt = ZETA_ZEROS[i].t;
+      prod *= Math.sin(((t - zt) * Math.PI) / 11.5);
+    }
+    const envelope = 1.65 + 0.45 * Math.sin(t * 0.21);
+    return prod * envelope * 4.2;
+  }
+
+  function drawZetaCanvas(time) {
+    const wrap = document.getElementById("zetaWrap");
+    const { w, h } = resizeCanvas(zetaCanvas, wrap);
+
+    zetaCtx.clearRect(0, 0, w, h);
+
+    const padL = 38;
+    const padR = 18;
+    const padT = 24;
+    const padB = 28;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const midY = padT + plotH * 0.5;
+
+    const tMin = 10.0;
+    const tMax = 36.0;
+
+    // Grid & Critical Line Axis (Z(t) = 0 along Re(s) = 1/2)
+    zetaCtx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+    zetaCtx.lineWidth = 1;
+    for (let t = 12; t <= 36; t += 4) {
+      const x = padL + ((t - tMin) / (tMax - tMin)) * plotW;
+      zetaCtx.beginPath();
+      zetaCtx.moveTo(x, padT);
+      zetaCtx.lineTo(x, h - padB);
+      zetaCtx.stroke();
+
+      zetaCtx.fillStyle = "rgba(148, 163, 184, 0.55)";
+      zetaCtx.font = "10px ui-monospace, monospace";
+      zetaCtx.fillText(`t=${t}`, x - 11, h - 10);
+    }
+
+    // Zero crossing axis
+    zetaCtx.strokeStyle = "rgba(226, 232, 240, 0.28)";
+    zetaCtx.lineWidth = 1.2;
+    zetaCtx.beginPath();
+    zetaCtx.moveTo(padL, midY);
+    zetaCtx.lineTo(w - padR, midY);
+    zetaCtx.stroke();
+
+    zetaCtx.fillStyle = "rgba(148, 163, 184, 0.75)";
+    zetaCtx.font = "600 10px ui-monospace, monospace";
+    zetaCtx.fillText("Z(t)=0", 4, midY + 3);
+    zetaCtx.fillText("ANALOG WAVE: HARDY Z(t) ON Re(s) = ½", padL, 14);
+
+    // Draw Analog Hardy Z(t) Curve with subtle live phase shimmer
+    const shimmer = Math.sin(time * 0.003) * 0.04;
+    zetaCtx.beginPath();
+    for (let px = 0; px <= plotW; px += 2) {
+      const frac = px / plotW;
+      const t = tMin + frac * (tMax - tMin);
+      const val = hardyZApprox(t) * (1 + shimmer);
+      const y = midY - (val / 3.2) * (plotH * 0.44);
+      if (px === 0) zetaCtx.moveTo(padL + px, y);
+      else zetaCtx.lineTo(padL + px, y);
+    }
+    zetaCtx.strokeStyle = "#22d3ee";
+    zetaCtx.lineWidth = 2.2;
+    zetaCtx.shadowColor = "rgba(34, 211, 238, 0.4)";
+    zetaCtx.shadowBlur = 8;
+    zetaCtx.stroke();
+    zetaCtx.shadowBlur = 0;
+
+    // Draw Discrete Digital Lock-In Markers at the 5 Nontrivial Zeros
+    ZETA_ZEROS.forEach(z => {
+      if (z.pulse > 0) z.pulse = Math.max(0, z.pulse - 0.025);
+      const x = padL + ((z.t - tMin) / (tMax - tMin)) * plotW;
+
+      // Vertical formal enclosure bracket
+      zetaCtx.strokeStyle = z.locked
+        ? "rgba(52, 211, 153, 0.45)"
+        : "rgba(245, 158, 11, 0.25)";
+      zetaCtx.setLineDash([3, 3]);
+      zetaCtx.beginPath();
+      zetaCtx.moveTo(x, padT + 4);
+      zetaCtx.lineTo(x, h - padB - 4);
+      zetaCtx.stroke();
+      zetaCtx.setLineDash([]);
+
+      if (z.locked && z.pulse > 0.02) {
+        zetaCtx.beginPath();
+        zetaCtx.arc(x, midY, 6 + z.pulse * 14, 0, Math.PI * 2);
+        zetaCtx.strokeStyle = `rgba(52, 211, 153, ${z.pulse * 0.75})`;
+        zetaCtx.lineWidth = 2;
+        zetaCtx.stroke();
+      }
+
+      zetaCtx.beginPath();
+      zetaCtx.arc(x, midY, z.locked ? 5.2 : 3.8, 0, Math.PI * 2);
+      zetaCtx.fillStyle = z.locked ? "#10b981" : "#f59e0b";
+      zetaCtx.fill();
+      zetaCtx.lineWidth = 1.5;
+      zetaCtx.strokeStyle = z.locked ? "#ecfdf5" : "#fef3c7";
+      zetaCtx.stroke();
+
+      zetaCtx.fillStyle = z.locked ? "#34d399" : "#fbbf24";
+      zetaCtx.font = "700 9.5px ui-monospace, monospace";
+      zetaCtx.fillText(`γ${z.index}`, x - 7, midY - 10);
+    });
+  }
+
+  // =========================================================================
+  // 7. POINTER INTERACTION ON SEARCH TREE CANVAS
+  // =========================================================================
+  function findNearestNode(clientX, clientY) {
+    const rect = treeCanvas.getBoundingClientRect();
+    const mx = clientX - rect.left;
+    const my = clientY - rect.top;
+    let best = null;
+    let bestDist = 22;
+
+    state.nodes.forEach(n => {
+      const d = Math.hypot(n.x - mx, n.y - my);
+      if (d < bestDist) {
+        bestDist = d;
+        best = n;
+      }
+    });
+    return best;
+  }
+
+  treeCanvas.addEventListener("mousemove", e => {
+    const hit = findNearestNode(e.clientX, e.clientY);
+    state.hoveredNode = hit;
+    treeCanvas.style.cursor = hit ? "pointer" : "default";
+    if (hit) {
+      updateInspector(hit);
+    }
+  });
+
+  treeCanvas.addEventListener("click", e => {
+    const hit = findNearestNode(e.clientX, e.clientY);
+    if (hit) {
+      state.selectedNode = hit;
+      hit.pulse = 1.0;
+      updateInspector(hit);
+    }
+  });
+
+  // =========================================================================
+  // 8. MAIN 60FPS LOOP
+  // =========================================================================
+  let frameCounter = 0;
+
+  function animate(time) {
+    frameCounter++;
+    if (state.running && !state.completed) {
+      // Throttle step frequency cleanly at low speeds while staying 60fps visually
+      const stepEvery = state.speed < 6 ? Math.max(1, Math.floor(12 / state.speed)) : 1;
+      if (frameCounter % stepEvery === 0) {
+        stepSimulation(false);
+      }
+    }
+
+    drawTreeCanvas(time);
+    drawZetaCanvas(time);
+    requestAnimationFrame(animate);
+  }
+
+  window.onload = () => {
+    buildSearchTree();
+    requestAnimationFrame(animate);
+  };
+})();
+</script>
+</body>
+</html>
