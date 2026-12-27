@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Seurat Seam — Aperture Slider</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: #0b0e14;
+      color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .widget-wrap {
+      max-width: 860px;
+      height: 640px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #0b0e14;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid #222;
+      padding-bottom: 8px;
+    }
+    .title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #ffa400;
+    }
+    .subtitle {
+      font-size: 0.78rem;
+      color: #9da7b3;
+    }
+    .canvas-frame {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      border: 1px solid #222;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #07090d;
+      cursor: crosshair;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #111620;
+      border: 1px solid #222;
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .end-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .label-d { color: #01ffff; }
+    .label-a { color: #04ff00; }
+    .slider-wrap {
+      flex: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .phase-badge {
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: color 0.15s ease;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #01ffff 0%, #fcff01 50%, #04ff00 100%);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fcff01;
+      border: 2px solid #0b0e14;
+      box-shadow: 0 0 8px rgba(252, 255, 1, 0.7);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fcff01;
+      border: 2px solid #0b0e14;
+      box-shadow: 0 0 8px rgba(252, 255, 1, 0.7);
+      cursor: pointer;
+    }
+    .telemetry-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: #b1bac4;
+      border-top: 1px solid #1e2430;
+      padding-top: 8px;
+    }
+    .telemetry-stats {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .stat strong { color: #e6edf3; font-weight: 600; }
+    .toggles {
+      display: flex;
+      gap: 10px;
+    }
+    button.toggle-btn {
+      background: #18202c;
+      color: #c9d1d9;
+      border: 1px solid #303a4b;
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button.toggle-btn:hover {
+      border-color: #ffa400;
+      color: #fff;
+    }
+    button.toggle-btn.active {
+      background: rgba(252, 255, 1, 0.14);
+      border-color: #fcff01;
+      color: #fcff01;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget-wrap">
+    <div class="header">
+      <div class="title">The Seurat Seam — Aperture Slider</div>
+      <div class="subtitle">Local Discrete Pigment (D) &rarr; The Blur &rarr; Continuous Field (A)</div>
+    </div>
+
+    <div class="canvas-frame" id="canvasFrame">
+      <canvas id="sceneCanvas"></canvas>
+    </div>
+
+    <div class="controls">
+      <div class="slider-row">
+        <span class="end-label label-d">0% Local (D)</span>
+        <div class="slider-wrap">
+          <div class="phase-badge" id="phaseBadge" style="color: #01ffff;">Discrete D &mdash; Unmixed Coordinates</div>
+          <input type="range" id="apertureSlider" min="0" max="100" value="0" />
+        </div>
+        <span class="end-label label-a">100% Scale (A)</span>
+      </div>
+
+      <div class="telemetry-row">
+        <div class="telemetry-stats">
+          <span class="stat">Scale: <strong id="statScale">1.0x (Local)</strong></span>
+          <span class="stat">State: <strong id="statState" style="color:#01ffff;">Discrete D</strong></span>
+          <span class="stat">Filter: <strong id="statFilter">Off (Unmixed)</strong></span>
+        </div>
+        <div class="toggles">
+          <button class="toggle-btn" id="btnGrid" type="button">Freeze Dots</button>
+          <button class="toggle-btn" id="btnLoupe" type="button">Loupe Mode</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById("sceneCanvas");
+      const ctx = canvas.getContext("2d");
+      const frame = document.getElementById("canvasFrame");
+      const slider = document.getElementById("apertureSlider");
+      const phaseBadge = document.getElementById("phaseBadge");
+      const statScale = document.getElementById("statScale");
+      const statState = document.getElementById("statState");
+      const statFilter = document.getElementById("statFilter");
+      const btnGrid = document.getElementById("btnGrid");
+      const btnLoupe = document.getElementById("btnLoupe");
+
+      const dotCanvas = document.createElement("canvas");
+      const dotCtx = dotCanvas.getContext("2d");
+
+      let width = 828;
+      let height = 430;
+      let dpr = 1;
+      let dots = [];
+      let aperture = 0; // 0 to 100
+      let freezeDots = false;
+      let loupeEnabled = false;
+      let pointer = { x: -999, y: -999, active: false };
+
+      // Deterministic pseudo-random helper for stable Seurat coordinates
+      function seededRand(seed) {
+        const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+        return x - Math.floor(x);
+      }
+
+      function buildSceneDots() {
+        dots = [];
+        const step = 11;
+        let idx = 1;
+
+        for (let y = step / 2; y < height; y += step) {
+          for (let x = step / 2; x < width; x += step) {
+            idx++;
+            const jx = (seededRand(idx * 1.3) - 0.5) * 4.5;
+            const jy = (seededRand(idx * 2.1) - 0.5) * 4.5;
+            const px = x + jx;
+            const py = y + jy;
+            const nx = px / width;
+            const ny = py / height;
+
+            // Sun position
+            const sx = 0.5;
+            const sy = 0.48;
+            const dx = (nx - sx) * (width / height);
+            const dy = ny - sy;
+            const distSun = Math.sqrt(dx * dx + dy * dy);
+
+            let color;
+            const rPick = seededRand(idx * 3.7);
+
+            if (ny < 0.56) {
+              // Sky / horizon / glowing sun
+              if (distSun < 0.14) {
+                color = rPick < 0.65 ? "#fcff01" : "#ffa400";
+              } else if (distSun < 0.28) {
+                color = rPick < 0.55 ? "#ffa400" : (rPick < 0.85 ? "#fcff01" : "#ff6b00");
+              } else if (ny > 0.36) {
+                if (rPick < 0.48) color = "#ffa400";
+                else if (rPick < 0.72) color = "#ff5e00";
+                else color = "#243b6b";
+              } else {
+                color = rPick < 0.55 ? "#13223f" : (rPick < 0.82 ? "#1e3a6e" : "#0b1325");
+              }
+            } else {
+              // Water reflection zone
+              const waterDepth = (ny - 0.56) / 0.44;
+              const reflectWidth = 0.08 + waterDepth * 0.26;
+              const inReflection = Math.abs(nx - 0.5) < reflectWidth;
+
+              if (inReflection && rPick < (0.78 - waterDepth * 0.35)) {
+                color = rPick < 0.35 ? "#fcff01" : (rPick < 0.72 ? "#ffa400" : "#01ffff");
+              } else if (ny < 0.68) {
+                color = rPick < 0.55 ? "#01ffff" : (rPick < 0.8 ? "#0088aa" : "#0f2c4a");
+              } else {
+                color = rPick < 0.45 ? "#007799" : (rPick < 0.78 ? "#0b223d" : "#04ff00");
+                // Keep green subtle as an atmospheric accent
+                if (color === "#04ff00" && rPick < 0.92) color = "#0f3352";
+              }
+            }
+
+            dots.push({
+              x: px,
+              y: py,
+              r: 2.3 + seededRand(idx * 5.9) * 0.9,
+              color
+            });
+          }
+        }
+      }
+
+      function renderDotLayer(targetCtx, radiusScale) {
+        targetCtx.clearRect(0, 0, width, height);
+        targetCtx.fillStyle = "#07090d";
+        targetCtx.fillRect(0, 0, width, height);
+
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          targetCtx.beginPath();
+          targetCtx.arc(d.x, d.y, d.r * radiusScale, 0, Math.PI * 2);
+          targetCtx.fillStyle = d.color;
+          targetCtx.fill();
+        }
+      }
+
+      function drawFreezeOverlay() {
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+        ctx.lineWidth = 0.75;
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function render() {
+        const t = aperture / 100; // 0.0 -> 1.0
+        const blurPx = t * 14;
+        const radiusScale = 1 + t * 1.45;
+
+        // Render discrete dot buffer at current dot expansion
+        renderDotLayer(dotCtx, radiusScale);
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.save();
+        ctx.fillStyle = "#07090d";
+        ctx.fillRect(0, 0, width, height);
+        if (blurPx > 0.1) {
+          ctx.filter = `blur(${blurPx.toFixed(2)}px)`;
+        }
+        ctx.drawImage(dotCanvas, 0, 0, width, height);
+        ctx.restore();
+
+        if (freezeDots) {
+          drawFreezeOverlay();
+        }
+
+        // Optional Loupe Mode: reveals raw unmixed D dots inside cursor lens
+        if (loupeEnabled && pointer.active) {
+          const lr = 72;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pointer.x, pointer.y, lr, 0, Math.PI * 2);
+          ctx.clip();
+
+          ctx.fillStyle = "#07090d";
+          ctx.fillRect(pointer.x - lr, pointer.y - lr, lr * 2, lr * 2);
+          for (let i = 0; i < dots.length; i++) {
+            const d = dots[i];
+            if (Math.abs(d.x - pointer.x) <= lr + 6 && Math.abs(d.y - pointer.y) <= lr + 6) {
+              ctx.beginPath();
+              ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+              ctx.fillStyle = d.color;
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pointer.x, pointer.y, lr, 0, Math.PI * 2);
+          ctx.strokeStyle = "#fcff01";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function updateTelemetry() {
+        const scaleVal = (1 + (aperture / 100) * 5).toFixed(1);
+        statScale.textContent = aperture < 15
+          ? `${scaleVal}x (Local)`
+          : aperture > 80
+            ? `${scaleVal}x (Gallery Distance)`
+            : `${scaleVal}x (Transition)`;
+
+        if (aperture < 35) {
+          phaseBadge.textContent = "Discrete D — Unmixed Coordinates";
+          phaseBadge.style.color = "#01ffff";
+          statState.textContent = "Discrete D";
+          statState.style.color = "#01ffff";
+          statFilter.textContent = aperture === 0 ? "Off (Unmixed)" : "Minimal Coupling";
+        } else if (aperture <= 65) {
+          phaseBadge.textContent = "The Blur — Phase Transition Seam";
+          phaseBadge.style.color = "#fcff01";
+          statState.textContent = "The Blur";
+          statState.style.color = "#fcff01";
+          statFilter.textContent = "Band-Limit Active";
+        } else {
+          phaseBadge.textContent = "Continuous A — Reconstructed Field";
+          phaseBadge.style.color = "#04ff00";
+          statState.textContent = "Continuous A";
+          statState.style.color = "#04ff00";
+          statFilter.textContent = "Low-Pass Reconstruction";
+        }
+      }
+
+      function resize() {
+        const rect = frame.getBoundingClientRect();
+        width = Math.max(300, Math.floor(rect.width));
+        height = Math.max(240, Math.floor(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        dotCanvas.width = width;
+        dotCanvas.height = height;
+
+        buildSceneDots();
+        render();
+      }
+
+      slider.addEventListener("input", function () {
+        aperture = Number(slider.value);
+        updateTelemetry();
+        render();
+      });
+
+      btnGrid.addEventListener("click", function () {
+        freezeDots = !freezeDots;
+        btnGrid.classList.toggle("active", freezeDots);
+        render();
+      });
+
+      btnLoupe.addEventListener("click", function () {
+        loupeEnabled = !loupeEnabled;
+        btnLoupe.classList.toggle("active", loupeEnabled);
+        render();
+      });
+
+      function updatePointer(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = clientX - rect.left;
+        pointer.y = clientY - rect.top;
+        pointer.active = true;
+        if (loupeEnabled) render();
+      }
+
+      canvas.addEventListener("mousemove", (e) => updatePointer(e.clientX, e.clientY));
+      canvas.addEventListener("mouseleave", () => {
+        pointer.active = false;
+        if (loupeEnabled) render();
+      });
+      canvas.addEventListener("touchmove", (e) => {
+        if (e.touches.length > 0) {
+          updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      canvas.addEventListener("touchend", () => {
+        pointer.active = false;
+        if (loupeEnabled) render();
+      });
+
+      window.addEventListener("resize", resize);
+      updateTelemetry();
+      resize();
+    })();
+  </script>
+</body>
+</html>
