@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Seurat Seam — Aperture Slider</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #10151f;
+      --border: #202838;
+      --text: #d8e2f0;
+      --muted: #7f8ea3;
+      --analog: #04ff00;
+      --blur: #fcff01;
+      --digital: #01ffff;
+      --sunset: #ffa400;
+      --accent: #01ffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .widget {
+      width: 100%;
+      max-width: 860px;
+      height: 100%;
+      max-height: 640px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #f0f5fc;
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .toggles {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .toggle-btn {
+      appearance: none;
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.72rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .toggle-btn:hover {
+      border-color: #364560;
+      color: var(--text);
+    }
+
+    .toggle-btn.active {
+      color: #f5f9ff;
+      border-color: var(--accent);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+
+    .toggle-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #3b475e;
+      transition: background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .toggle-btn.active .toggle-dot {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    /* Canvas Stage */
+    .stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 260px;
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #06080c;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(11, 14, 20, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(4px);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      color: var(--accent);
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .loupe-hint {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(11, 14, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.64rem;
+      color: var(--muted);
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    /* Controls */
+    .controls {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .slider-labels .lbl-d { color: var(--digital); }
+    .slider-labels .lbl-b { color: var(--blur); }
+    .slider-labels .lbl-a { color: var(--analog); }
+
+    .slider-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        #01ffff 0%,
+        #01ffff 30%,
+        #fcff01 50%,
+        #04ff00 72%,
+        #04ff00 100%
+      );
+      opacity: 0.9;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+      cursor: grab;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.12);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+      cursor: grab;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+    }
+
+    /* Telemetry Strip */
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+    }
+
+    .metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .metric-label {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .metric-value {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.15s ease;
+    }
+
+    @media (max-width: 600px) {
+      .widget {
+        padding: 10px;
+        border-radius: 0;
+        border: none;
+        max-height: 100%;
+      }
+      .telemetry {
+        grid-template-columns: 1fr 1fr;
+      }
+      .telemetry .metric:last-child {
+        grid-column: 1 / -1;
+      }
+      .slider-labels .lbl-sub {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="widget" id="widgetRoot">
+    <div class="header">
+      <div class="title-group">
+        <h1>The Seurat Seam — Aperture Slider</h1>
+        <p>Fixed local dots (D) &rarr; optical low-pass reconstruction (A)</p>
+      </div>
+      <div class="toggles">
+        <button class="toggle-btn" id="freezeBtn" type="button" aria-pressed="false">
+          <span class="toggle-dot"></span>Freeze Dots
+        </button>
+        <button class="toggle-btn active" id="loupeBtn" type="button" aria-pressed="true">
+          <span class="toggle-dot"></span>Loupe Mode
+        </button>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="canvas"></canvas>
+      <div class="stage-badge" id="stageBadge">0% &middot; CLOSE UP / LOCAL D</div>
+      <div class="loupe-hint" id="loupeHint">Hover or drag to inspect discrete dots</div>
+    </div>
+
+    <div class="controls">
+      <div class="slider-labels">
+        <span class="lbl-d">0% &middot; Close Up <span class="lbl-sub">/ Local D</span></span>
+        <span class="lbl-b">35&ndash;65% &middot; The Blur</span>
+        <span class="lbl-a">100% &middot; At Scale <span class="lbl-sub">/ Continuous A</span></span>
+      </div>
+      <div class="slider-wrap">
+        <input
+          type="range"
+          id="apertureSlider"
+          min="0"
+          max="100"
+          step="0.5"
+          value="0"
+          aria-label="Aperture and Observer Distance"
+        />
+      </div>
+    </div>
+
+    <div class="telemetry">
+      <div class="metric">
+        <span class="metric-label">Scale</span>
+        <span class="metric-value" id="metricScale">1.0x (Local)</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">State</span>
+        <span class="metric-value" id="metricState" style="color: #01ffff;">Discrete D</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Filter</span>
+        <span class="metric-value" id="metricFilter">Off (Unmixed)</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.getElementById("widgetRoot");
+      const stage = document.getElementById("stage");
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+
+      const slider = document.getElementById("apertureSlider");
+      const freezeBtn = document.getElementById("freezeBtn");
+      const loupeBtn = document.getElementById("loupeBtn");
+      const stageBadge = document.getElementById("stageBadge");
+      const loupeHint = document.getElementById("loupeHint");
+
+      const metricScale = document.getElementById("metricScale");
+      const metricState = document.getElementById("metricState");
+      const metricFilter = document.getElementById("metricFilter");
+
+      // Offscreen buffers for fixed D dots & reconstructed A field
+      const crispCanvas = document.createElement("canvas");
+      const crispCtx = crispCanvas.getContext("2d");
+      const fieldCanvas = document.createElement("canvas");
+      const fieldCtx = fieldCanvas.getContext("2d");
+
+      let width = 800;
+      let height = 400;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      let aperture = 0; // 0..100
+      let freezeDots = false;
+      let loupeEnabled = true;
+      let pointerActive = false;
+      let pointerX = 0;
+      let pointerY = 0;
+
+      // Fixed pointillist dot ledger: { x, y, r, color }
+      let dots = [];
+
+      // Deterministic PRNG so the dot field is reproducible
+      function mulberry32(seed) {
+        return function () {
+          let t = (seed += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // Clamp helper
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+      // Color mixing helper for pointillist pigment selection
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        return [
+          parseInt(clean.slice(0, 2), 16),
+          parseInt(clean.slice(2, 4), 16),
+          parseInt(clean.slice(4, 6), 16)
+        ];
+      }
+
+      const PALETTE = {
+        deepBlue: hexToRgb("#0a1d42"),
+        midBlue: hexToRgb("#144278"),
+        cyan: hexToRgb("#01ffff"),
+        gold: hexToRgb("#fcff01"),
+        sunset: hexToRgb("#ffa400"),
+        warmCoral: hexToRgb("#ff5c26"),
+        violetSky: hexToRgb("#1d1a4f")
+      };
+
+      function mixColor(c1, c2, t) {
+        const k = clamp(t, 0, 1);
+        return `rgb(${Math.round(lerp(c1[0], c2[0], k))}, ${Math.round(lerp(c1[1], c2[1], k))}, ${Math.round(lerp(c1[2], c2[2], k))})`;
+      }
+
+      /**
+       * Generate the fixed Seurat-style dot field:
+       * Luminous sunset & horizon reflecting over cyan water.
+       * Uses unmixed, discrete pigment dabs chosen probabilistically
+       * so optical mixing creates the continuous gradients.
+       */
+      function buildDotField() {
+        dots = [];
+        const rand = mulberry32(137036); // homage to alpha^-1
+
+        const spacing = width < 520 ? 9.5 : 10.5;
+        const cols = Math.ceil(width / spacing);
+        const rows = Math.ceil(height / spacing);
+        const horizonY = height * 0.56;
+        const sunX = width * 0.5;
+        const sunY = horizonY - height * 0.09;
+        const sunR = Math.min(width, height) * 0.19;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            // Slight organic jitter while keeping coordinates fixed
+            const x = (c + 0.5) * spacing + (rand() - 0.5) * spacing * 0.58;
+            const y = (r + 0.5) * spacing + (rand() - 0.5) * spacing * 0.58;
+
+            let color;
+            const nx = (x - sunX) / (width * 0.5);
+            const dx = x - sunX;
+            const dy = y - sunY;
+            const distSun = Math.hypot(dx, dy);
+
+            if (y < horizonY) {
+              // Sky region: deep blue/violet zenith -> warm coral/sunset horizon
+              const skyT = clamp(y / horizonY, 0, 1);
+              const sunGlow = clamp(1 - distSun / (sunR * 2.7), 0, 1);
+
+              if (distSun < sunR * 0.72) {
+                color = rand() < 0.72 ? mixColor(PALETTE.gold, PALETTE.sunset, rand() * 0.25) : mixColor(PALETTE.gold, [255, 255, 240], 0.55);
+              } else if (distSun < sunR * 1.15) {
+                color = rand() < 0.55 ? "#ffa400" : "#fcff01";
+              } else if (sunGlow > 0.28) {
+                const p = rand();
+                if (p < sunGlow * 0.65) color = "#ffa400";
+                else if (p < sunGlow * 0.9) color = "#fcff01";
+                else color = mixColor(PALETTE.warmCoral, PALETTE.midBlue, 0.35);
+              } else {
+                const p = rand();
+                if (skyT > 0.72 && p < 0.55) {
+                  color = p < 0.28 ? "#ffa400" : mixColor(PALETTE.warmCoral, PALETTE.deepBlue, 0.35);
+                } else if (skyT > 0.45 && p < 0.42) {
+                  color = mixColor(PALETTE.midBlue, PALETTE.warmCoral, (skyT - 0.4) * 0.9);
+                } else {
+                  color = p < 0.65
+                    ? mixColor(PALETTE.deepBlue, PALETTE.midBlue, skyT)
+                    : mixColor(PALETTE.violetSky, PALETTE.deepBlue, skyT);
+                }
+              }
+            } else {
+              // Water region: cyan ripples reflecting the golden sunset
+              const waterT = clamp((y - horizonY) / (height - horizonY), 0, 1);
+              const ripple = Math.sin(y * 0.28 + x * 0.025) * 0.5 + 0.5;
+              const reflectWidth = 0.11 + waterT * 0.28 + ripple * 0.05;
+              const inReflect = Math.abs(nx) < reflectWidth;
+
+              if (inReflect) {
+                const centerWeight = clamp(1 - Math.abs(nx) / reflectWidth, 0, 1);
+                const p = rand();
+                if (p < centerWeight * (0.65 - waterT * 0.25)) {
+                  color = ripple > 0.45 ? "#fcff01" : "#ffa400";
+                } else if (p < centerWeight * 0.92) {
+                  color = "#01ffff";
+                } else {
+                  color = mixColor(PALETTE.midBlue, PALETTE.cyan, 0.55);
+                }
+              } else {
+                const p = rand();
+                if (p < 0.36 + ripple * 0.22 * (1 - waterT * 0.4)) {
+                  color = "#01ffff";
+                } else if (p < 0.72) {
+                  color = mixColor(PALETTE.midBlue, PALETTE.cyan, 0.35 + ripple * 0.25);
+                } else {
+                  color = mixColor(PALETTE.deepBlue, PALETTE.midBlue, 0.4);
+                }
+              }
+            }
+
+            // Crisp base radius leaves dark canvas gaps at 0%
+            const baseR = spacing * (0.28 + rand() * 0.07);
+            dots.push({ x, y, r: baseR, color });
+          }
+        }
+      }
+
+      /**
+       * Draw the crisp, unblended discrete dot layer into crispCanvas
+       * for both 0% mode and the Loupe magnifying lens.
+       */
+      function renderCrispBuffer() {
+        crispCanvas.width = Math.max(1, Math.floor(width * dpr));
+        crispCanvas.height = Math.max(1, Math.floor(height * dpr));
+        crispCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        crispCtx.fillStyle = "#06080c";
+        crispCtx.fillRect(0, 0, width, height);
+
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          crispCtx.fillStyle = d.color;
+          crispCtx.beginPath();
+          crispCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          crispCtx.fill();
+        }
+      }
+
+      /**
+       * Compute visual state & update HUD colors / telemetry
+       */
+      function updateTelemetry() {
+        const t = aperture / 100;
+        const scale = (1 + t * 5).toFixed(1);
+        const scaleNote = aperture < 35 ? "Local" : aperture <= 65 ? "Transition" : "Gallery Distance";
+        metricScale.textContent = `${scale}x (${scaleNote})`;
+
+        let stateText = "Discrete D";
+        let filterText = "Off (Unmixed)";
+        let accent = "#01ffff";
+        let badgeText = `${Math.round(aperture)}% · CLOSE UP / LOCAL D`;
+
+        if (aperture >= 35 && aperture <= 65) {
+          stateText = "The Blur";
+          filterText = "Gaussian Kernel Engaging";
+          accent = "#fcff01";
+          badgeText = `${Math.round(aperture)}% · THE BLUR (OPTICAL MIXING)`;
+        } else if (aperture > 65) {
+          stateText = "Continuous A";
+          filterText = "Low-Pass Reconstruction";
+          accent = "#04ff00";
+          badgeText = `${Math.round(aperture)}% · AT SCALE / CONTINUOUS A`;
+        } else if (aperture > 0) {
+          filterText = "Pre-Filter Softening";
+        }
+
+        root.style.setProperty("--accent", accent);
+        metricState.textContent = stateText;
+        metricState.style.color = accent;
+        metricFilter.textContent = filterText;
+        stageBadge.textContent = badgeText;
+        stageBadge.style.color = accent;
+        stageBadge.style.borderColor = accent + "66";
+      }
+
+      /**
+       * Render the active scene onto the visible canvas using the exact
+       * fixed dots array—never swapping in a separate image.
+       */
+      function draw() {
+        const t = aperture / 100; // 0..1
+
+        // Radius expands smoothly as spatial gaps soften across the blur
+        const radiusScale = 1 + t * 1.48;
+        // Gaussian reconstruction blur ramps gently through 35-65% up to 100%
+        const blurPx = t < 0.12 ? 0 : Math.pow((t - 0.12) / 0.88, 1.35) * 14.5;
+
+        // Render reconstructed field into fieldCanvas
+        fieldCanvas.width = Math.max(1, Math.floor(width * dpr));
+        fieldCanvas.height = Math.max(1, Math.floor(height * dpr));
+        fieldCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        fieldCtx.fillStyle = "#06080c";
+        fieldCtx.fillRect(0, 0, width, height);
+
+        fieldCtx.save();
+        if (blurPx > 0.1 && "filter" in fieldCtx) {
+          fieldCtx.filter = `blur(${blurPx.toFixed(2)}px)`;
+        }
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          fieldCtx.fillStyle = d.color;
+          fieldCtx.beginPath();
+          fieldCtx.arc(d.x, d.y, d.r * radiusScale, 0, Math.PI * 2);
+          fieldCtx.fill();
+        }
+        fieldCtx.restore();
+
+        // Blit reconstructed field to main canvas
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.drawImage(fieldCanvas, 0, 0, width, height);
+
+        // Optional "Freeze Dots" overlay: faint hairline outlines of original D coordinates
+        if (freezeDots) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          for (let i = 0; i < dots.length; i++) {
+            const d = dots[i];
+            ctx.moveTo(d.x + d.r, d.y);
+            ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Optional "Loupe Mode": circular magnifying lens breaking back to razor-sharp D dots
+        if (loupeEnabled && pointerActive) {
+          const loupeR = Math.min(width, height) * 0.19;
+          const mag = 1.65;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pointerX, pointerY, loupeR, 0, Math.PI * 2);
+          ctx.clip();
+
+          // Draw zoomed crisp dots centered on pointer
+          ctx.fillStyle = "#06080c";
+          ctx.fillRect(pointerX - loupeR, pointerY - loupeR, loupeR * 2, loupeR * 2);
+          ctx.drawImage(
+            crispCanvas,
+            (pointerX - loupeR / mag) * dpr,
+            (pointerY - loupeR / mag) * dpr,
+            (loupeR * 2 / mag) * dpr,
+            (loupeR * 2 / mag) * dpr,
+            pointerX - loupeR,
+            pointerY - loupeR,
+            loupeR * 2,
+            loupeR * 2
+          );
+
+          // Subtle crosshair inside loupe
+          ctx.strokeStyle = "rgba(1, 255, 255, 0.3)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pointerX - 8, pointerY);
+          ctx.lineTo(pointerX + 8, pointerY);
+          ctx.moveTo(pointerX, pointerY - 8);
+          ctx.lineTo(pointerX, pointerY + 8);
+          ctx.stroke();
+          ctx.restore();
+
+          // Loupe ring
+          ctx.save();
+          ctx.strokeStyle = "#01ffff";
+          ctx.lineWidth = 2;
+          ctx.shadowColor = "#01ffff";
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(pointerX, pointerY, loupeR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function resize() {
+        const rect = stage.getBoundingClientRect();
+        width = Math.max(100, Math.floor(rect.width));
+        height = Math.max(100, Math.floor(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+
+        buildDotField();
+        renderCrispBuffer();
+        updateTelemetry();
+        draw();
+      }
+
+      // Events
+      slider.addEventListener("input", () => {
+        aperture = parseFloat(slider.value);
+        updateTelemetry();
+        draw();
+      });
+
+      freezeBtn.addEventListener("click", () => {
+        freezeDots = !freezeDots;
+        freezeBtn.classList.toggle("active", freezeDots);
+        freezeBtn.setAttribute("aria-pressed", String(freezeDots));
+        draw();
+      });
+
+      loupeBtn.addEventListener("click", () => {
+        loupeEnabled = !loupeEnabled;
+        loupeBtn.classList.toggle("active", loupeEnabled);
+        loupeBtn.setAttribute("aria-pressed", String(loupeEnabled));
+        loupeHint.style.opacity = loupeEnabled ? "1" : "0";
+        draw();
+      });
+
+      function updatePointer(clientX, clientY) {
+        const rect = stage.getBoundingClientRect();
+        pointerX = clamp(clientX - rect.left, 0, rect.width);
+        pointerY = clamp(clientY - rect.top, 0, rect.height);
+        pointerActive = true;
+        loupeHint.style.opacity = "0";
+        draw();
+      }
+
+      stage.addEventListener("pointerenter", (e) => {
+        if (loupeEnabled) updatePointer(e.clientX, e.clientY);
+      });
+      stage.addEventListener("pointermove", (e) => {
+        if (loupeEnabled) updatePointer(e.clientX, e.clientY);
+      });
+      stage.addEventListener("pointerdown", (e) => {
+        if (loupeEnabled) updatePointer(e.clientX, e.clientY);
+      });
+      stage.addEventListener("pointerleave", () => {
+        pointerActive = false;
+        if (loupeEnabled) loupeHint.style.opacity = "1";
+        draw();
+      });
+      stage.addEventListener("pointerup", (e) => {
+        if (e.pointerType === "touch") {
+          pointerActive = false;
+          draw();
+        }
+      });
+
+      window.addEventListener("resize", resize);
+      resize();
+    })();
+  </script>
+</body>
+</html>
