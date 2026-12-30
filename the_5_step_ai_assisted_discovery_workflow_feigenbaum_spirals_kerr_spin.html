@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The 5-Step AI-Assisted Discovery Workflow: Feigenbaum Spirals ↔ Kerr Spin</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            lab: {
+              bg: '#0b0f17',
+              card: '#111827',
+              border: '#1f2937',
+              cyan: '#00e5ff',
+              amber: '#ffab00',
+              emerald: '#00e676',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom laboratory styling & subtle glow effects */
+    body {
+      background-color: #0b0f17;
+      color: #e5e7eb;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 229, 255, 0.06), transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(255, 171, 0, 0.05), transparent 35%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    /* Custom range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1f2937;
+    }
+    input[type="range"].slider-cyan::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      height: 18px;
+      width: 18px;
+      border-radius: 9999px;
+      background: #00e5ff;
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.8);
+      border: 2px solid #0b0f17;
+    }
+    input[type="range"].slider-amber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      height: 18px;
+      width: 18px;
+      border-radius: 9999px;
+      background: #ffab00;
+      box-shadow: 0 0 12px rgba(255, 171, 0, 0.8);
+      border: 2px solid #0b0f17;
+    }
+
+    .glow-cyan {
+      box-shadow: 0 0 20px rgba(0, 229, 255, 0.12);
+    }
+    .glow-amber {
+      box-shadow: 0 0 20px rgba(255, 171, 0, 0.12);
+    }
+    .glow-emerald {
+      box-shadow: 0 0 20px rgba(0, 230, 118, 0.12);
+    }
+    .step-active {
+      border-color: #00e5ff;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.14), rgba(17, 24, 39, 0.95));
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.18);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-gray-800/80 pb-5">
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-cyan-500/10 text-[#00e5ff] border border-cyan-500/30">
+          <span class="w-2 h-2 rounded-full bg-[#00e5ff] animate-pulse"></span>
+          Beyond Real Time · Audit Workbench
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          The 5-Step AI-Assisted Discovery Workflow
+        </h1>
+        <p class="text-sm sm:text-base text-gray-400">
+          Stress-testing the structural rhyme:
+          <span class="text-[#00e5ff] font-medium">Feigenbaum Spirals (δ ≈ 4.669201)</span>
+          <span class="text-gray-500 mx-1">↔</span>
+          <span class="text-[#ffab00] font-medium">Kerr Black Hole Spin &amp; Energy Shedding</span>
+        </p>
+      </div>
+
+      <!-- Mechanism vs Motif Legend Pill -->
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <span class="px-2.5 py-1 rounded-lg bg-[#00e676]/10 text-[#00e676] border border-[#00e676]/30">Observed</span>
+        <span class="px-2.5 py-1 rounded-lg bg-[#00e5ff]/10 text-[#00e5ff] border border-[#00e5ff]/30">Analogous</span>
+        <span class="px-2.5 py-1 rounded-lg bg-[#ffab00]/10 text-[#ffab00] border border-[#ffab00]/30">Open</span>
+      </div>
+    </header>
+
+    <!-- SECTION 1: Interactive 5-Step Process Stepper & Breakdown Panel -->
+    <section class="bg-[#111827]/90 border border-gray-800 rounded-2xl p-4 sm:p-6 shadow-xl backdrop-blur">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <h2 class="text-sm font-mono uppercase tracking-wider text-gray-300 flex items-center gap-2">
+          <svg class="w-4 h-4 text-[#00e5ff]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          1. Interactive 5-Step Discovery Audit
+        </h2>
+        <span class="text-xs text-gray-500">Click any step to inspect audit seams &amp; kill-switches</span>
+      </div>
+
+      <!-- 5-Step Horizontal Stepper -->
+      <div id="stepper-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 mb-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Active Step Detail Panel -->
+      <div id="step-detail-panel" class="rounded-xl border border-gray-800 bg-[#0b0f17]/80 p-4 sm:p-5 transition-all duration-300">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- SECTION 2: Side-by-Side Live HTML5 Canvas Comparison -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h2 class="text-sm font-mono uppercase tracking-wider text-gray-300 flex items-center gap-2">
+          <svg class="w-4 h-4 text-[#ffab00]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          2. Live Structural Rhyme Simulation (Distinct Mechanisms, Shared Motif)
+        </h2>
+        <div class="flex items-center gap-2">
+          <button id="toggle-play-btn" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 transition">
+            Pause Sim
+          </button>
+          <button id="reset-sim-btn" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 transition">
+            Reset Sliders
+          </button>
+        </div>
+      </div>
+
+      <!-- Two-Column Responsive Canvas Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        <!-- LEFT: Feigenbaum Spiral & Period-Doubling Cascade -->
+        <div class="bg-[#111827]/90 border border-cyan-500/25 rounded-2xl overflow-hidden glow-cyan flex flex-col">
+          <div class="px-4 py-3 border-b border-gray-800 flex items-center justify-between gap-2 bg-[#0b0f17]/60">
+            <div>
+              <h3 class="text-sm font-semibold text-white">Driven Fluid / Spiral Bifurcation</h3>
+              <p class="text-xs text-gray-400">Period-doubling cascade · <span class="font-mono text-[#00e5ff]">δ ≈ 4.669201</span></p>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-[#00e5ff]/10 text-[#00e5ff] border border-[#00e5ff]/30">
+              Dissipative Map
+            </span>
+          </div>
+
+          <div class="relative w-full h-72 sm:h-80 bg-[#070a10]">
+            <canvas id="feigenbaum-canvas"></canvas>
+            <div class="absolute top-3 left-3 pointer-events-none bg-[#0b0f17]/80 backdrop-blur px-2.5 py-1.5 rounded-lg border border-gray-800 text-[11px] font-mono space-y-0.5">
+              <div class="text-gray-400">Regime: <span id="feig-regime-label" class="text-[#00e5ff] font-semibold">Period-4</span></div>
+              <div class="text-gray-400">Parameter r: <span id="feig-r-readout" class="text-white">3.48</span></div>
+            </div>
+          </div>
+
+          <div class="p-4 space-y-2 border-t border-gray-800/80 bg-[#0b0f17]/40">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <label for="forcing-slider" class="text-gray-300">Drive / Forcing (r)</label>
+              <span id="forcing-val" class="text-[#00e5ff]">3.48</span>
+            </div>
+            <input id="forcing-slider" type="range" min="2.80" max="3.98" step="0.01" value="3.48" class="w-full slider-cyan" />
+            <div class="flex justify-between text-[10px] font-mono text-gray-500">
+              <span>Steady (2.8)</span>
+              <span>Period-2 (3.0)</span>
+              <span>Period-4 (3.45)</span>
+              <span>Chaos (3.57+)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Rotating Kerr Black Hole Cross-Section -->
+        <div class="bg-[#111827]/90 border border-amber-500/25 rounded-2xl overflow-hidden glow-amber flex flex-col">
+          <div class="px-4 py-3 border-b border-gray-800 flex items-center justify-between gap-2 bg-[#0b0f17]/60">
+            <div>
+              <h3 class="text-sm font-semibold text-white">Kerr Black Hole Cross-Section</h3>
+              <p class="text-xs text-gray-400">Frame-dragging · Ergosphere · Superradiance</p>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-[#ffab00]/10 text-[#ffab00] border border-[#ffab00]/30">
+              Relativistic Metric
+            </span>
+          </div>
+
+          <div class="relative w-full h-72 sm:h-80 bg-[#070a10]">
+            <canvas id="kerr-canvas"></canvas>
+            <div class="absolute top-3 left-3 pointer-events-none bg-[#0b0f17]/80 backdrop-blur px-2.5 py-1.5 rounded-lg border border-gray-800 text-[11px] font-mono space-y-0.5">
+              <div class="text-gray-400">Horizon r₊/M: <span id="kerr-rh-readout" class="text-[#ffab00] font-semibold">1.60</span></div>
+              <div class="text-gray-400">Superradiance: <span id="kerr-sr-readout" class="text-[#00e676]">Active</span></div>
+            </div>
+            <div class="absolute bottom-3 right-3 pointer-events-none flex flex-col gap-1 text-[10px] font-mono bg-[#0b0f17]/80 backdrop-blur px-2.5 py-1.5 rounded-lg border border-gray-800">
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-[#ffab00] inline-block"></span><span class="text-gray-300">Ergosphere</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-[#00e5ff] inline-block"></span><span class="text-gray-300">Frame-dragging</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-[#00e676] inline-block"></span><span class="text-gray-300">Amplified Wave</span></div>
+            </div>
+          </div>
+
+          <div class="p-4 space-y-2 border-t border-gray-800/80 bg-[#0b0f17]/40">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <label for="spin-slider" class="text-gray-300">Spin Parameter (a* = J/M²)</label>
+              <span id="spin-val" class="text-[#ffab00]">0.80</span>
+            </div>
+            <input id="spin-slider" type="range" min="0.00" max="0.99" step="0.01" value="0.80" class="w-full slider-amber" />
+            <div class="flex justify-between text-[10px] font-mono text-gray-500">
+              <span>Schwarzschild (0.0)</span>
+              <span>Moderate (0.5)</span>
+              <span>High (0.8)</span>
+              <span>Extremal (0.99)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Explicit Guardrail Banner separating Mechanism vs Motif -->
+      <div class="rounded-xl border border-gray-800 bg-[#111827]/70 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3 text-xs">
+        <span class="inline-flex items-center gap-1.5 font-mono uppercase tracking-wider text-[#00e676] shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" />
+          </svg>
+          Mechanism ≠ Motif
+        </span>
+        <p class="text-gray-400 leading-relaxed">
+          Vacuum <strong class="text-gray-200">Kerr geometry</strong> is an exact, smooth classical solution to Einstein’s field equations; <strong class="text-gray-200">Feigenbaum universality</strong> governs dissipative/discrete nonlinear maps undergoing period-doubling cascades. They are <span class="text-[#00e5ff]">structural cousins</span> in how driven/spinning systems shed excess energy across thresholds—not the same equation.
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Collapsible One-Page Run Sheet -->
+    <section class="bg-[#111827]/90 border border-gray-800 rounded-2xl overflow-hidden shadow-lg">
+      <button id="run-sheet-toggle" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-gray-800/40 transition">
+        <div class="flex items-center gap-3">
+          <span class="w-2 h-2 rounded-full bg-[#00e676]"></span>
+          <span class="text-sm font-mono uppercase tracking-wider text-gray-200">One-Page Run Sheet (Filled Audit Card)</span>
+          <span class="hidden sm:inline-block text-xs text-gray-500">— Feigenbaum Spirals ↔ Kerr Spin</span>
+        </div>
+        <svg id="run-sheet-chevron" class="w-5 h-5 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <div id="run-sheet-content" class="hidden border-t border-gray-800 px-5 py-5 bg-[#0b0f17]/60">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div class="p-3.5 rounded-xl bg-[#111827] border border-gray-800 space-y-1.5">
+            <div class="font-mono uppercase tracking-wider text-[#00e5ff]">Claim (1 sentence)</div>
+            <p class="text-gray-300 leading-relaxed">
+              Driven rotational systems often redistribute excess energy across thresholds via structured modes, creating visual and conceptual rhymes between Feigenbaum cascades and Kerr energy shedding.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#111827] border border-gray-800 space-y-1.5">
+            <div class="font-mono uppercase tracking-wider text-[#00e676]">Mechanism vs. Motif</div>
+            <p class="text-gray-300 leading-relaxed">
+              Ergosphere/superradiance and Feigenbaum renormalization are distinct mechanisms; “spirals shedding excess” is the visual/<span class="italic">taijitu</span> map-level motif.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#111827] border border-gray-800 space-y-1.5">
+            <div class="font-mono uppercase tracking-wider text-[#ffab00]">Failure Mode (Kill-Switch)</div>
+            <p class="text-gray-300 leading-relaxed">
+              Claiming mathematical equivalence or universal δ ≈ 4.669201 ratios in Kerr spacetime without a derived map or analogue measurement breaks the audit immediately.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#111827] border border-gray-800 space-y-1.5">
+            <div class="font-mono uppercase tracking-wider text-purple-400">Next Check</div>
+            <p class="text-gray-300 leading-relaxed">
+              Pick one concrete analogue (Taylor–Couette flow or acoustic/optical superradiance) and verify its actual bifurcation route before writing a proof claim.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-gray-500 pt-2 pb-4 font-mono">
+      Beyond Real Time · Pattern Recognition with Guardrails · Interactive Canvas Simulation
+    </footer>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    /*************************************************************************
+     * 1. FIVE-STEP AUDIT DATA & INTERACTIVE STEPPER
+     *************************************************************************/
+    const STEPS = [
+      {
+        id: 1,
+        shortTitle: "Anchor Trace",
+        title: "1. Anchor on Physical Trace",
+        tier: "Observed",
+        tierClass: "bg-[#00e676]/15 text-[#00e676] border-[#00e676]/40",
+        summary: "Start with a concrete artifact—a stream eddy, vortex shedding, or a relativistic metric—before applying a cross-domain label.",
+        bullets: [
+          { label: "Fluid / Spiral Trace", text: "A driven flow or restriction sheds vortices and bifurcates as forcing (r) ramps up, producing period-doubling cascades." },
+          { label: "Relativistic Trace", text: "A Kerr black hole drags spacetime around its spin axis (frame-dragging) and can shed rotational energy via the Penrose process or wave superradiance." },
+          { label: "What Changed First", text: "Fluid traces show spatial/temporal instability thresholds; the Kerr trace is a stationary axisymmetric metric with an energy-extraction boundary (ergosphere)." }
+        ],
+        guardrail: "Keep observation separate from interpretation: describe what changes on the bench or in the metric before naming a universal rhyme."
+      },
+      {
+        id: 2,
+        shortTitle: "Map Rhyme",
+        title: "2. Map the Candidate Rhyme",
+        tier: "Analogous",
+        tierClass: "bg-[#00e5ff]/15 text-[#00e5ff] border-[#00e5ff]/40",
+        summary: "Put the cross-domain link on the table and explicitly separate what is conserved from what is strictly visual geometry.",
+        bullets: [
+          { label: "Shared Structural Motif", text: "Both are threshold and redistribution stories—systems hit a limit where a simple steady state can’t hold all the drive/spin and route excess through structured modes." },
+          { label: "NOT Conserved Across Bridge", text: "Exact dynamical equations. Vacuum Kerr geometry is classical and smooth in its baseline field equations, whereas Feigenbaum universality belongs to dissipative or discrete-time maps." }
+        ],
+        guardrail: "A structural rhyme helps you ask sharper questions; it is not an isomorphism until the exact dynamical map matches."
+      },
+      {
+        id: 3,
+        shortTitle: "Kill-Switch",
+        title: "3. Adversarial Kill-Switch Pass",
+        tier: "Open",
+        tierClass: "bg-[#ffab00]/15 text-[#ffab00] border-[#ffab00]/40",
+        summary: "Ask AI to argue against your own hypothesis—hunt for scale mismatches, missing dissipation terms, and category errors.",
+        bullets: [
+          { label: "Category Error Kill-Switch", text: "If the claim requires asserting that the Kerr metric IS a Feigenbaum map—or that δ ≈ 4.669201 governs horizon area—the link fails immediately." },
+          { label: "Coupling Mismatch", text: "Real astrophysical black hole energy shedding is dominated by messy magnetohydrodynamics (MHD), accretion disks, and jets—not pure period-doubling universality." },
+          { label: "Scale / Regime Gap", text: "Visual similarity between a spiral wake and a frame-dragged wave pattern is not proof of shared renormalization fixed points." }
+        ],
+        guardrail: "Every strong synthesis earns its keep by naming the exact condition that would force you to narrow or drop it."
+      },
+      {
+        id: 4,
+        shortTitle: "Proxy Test",
+        title: "4. Test the Cheapest Proxy",
+        tier: "Observed",
+        tierClass: "bg-[#00e676]/15 text-[#00e676] border-[#00e676]/40",
+        summary: "Instead of attacking full 3+1D numerical relativity, test a tractable lab/analog system and check the actual scaling ratios.",
+        bullets: [
+          { label: "Lab Analogue First", text: "Examine rotational fluid/wave analogues such as Taylor–Couette flow transitions or acoustic/optical superradiance setups under boundary rotation." },
+          { label: "Check the Ratio, Not the Vibe", text: "Verify whether any measured transition sequence converges toward Feigenbaum scaling (δ ≈ 4.669201) or takes a different route (e.g., quasi-periodicity or intermittency)." }
+        ],
+        guardrail: "A toy simulation or analogue check catches bad assumptions in minutes instead of months."
+      },
+      {
+        id: 5,
+        shortTitle: "Publish Seams",
+        title: "5. Publish with the Seams Showing",
+        tier: "Analogous",
+        tierClass: "bg-[#00e5ff]/15 text-[#00e5ff] border-[#00e5ff]/40",
+        summary: "Tag every claim with Observed, Analogous, or Open so readers get the vision without mistaking a map for a finished theorem.",
+        bullets: [
+          { label: "Observed", text: "Frame-dragging and ergosphere energy extraction exist in Kerr theory; period-doubling cascades with δ ≈ 4.669201 are established in qualifying nonlinear maps." },
+          { label: "Analogous", text: "Both illustrate nature’s habit of refusing static bottlenecks when driven past a threshold." },
+          { label: "Open", text: "Whether any concrete black-hole-environment coupling (disk oscillations, jet kinks, analogue horizons) exhibits Feigenbaum-class scaling under realistic noise." }
+        ],
+        guardrail: "Keeping the seams visible turns a bold essay into a trustworthy workbench log."
+      }
+    ];
+
+    let activeStepId = 1;
+
+    function renderStepper() {
+      const container = document.getElementById('stepper-container');
+      container.innerHTML = '';
+
+      STEPS.forEach((step) => {
+        const isActive = step.id === activeStepId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `text-left p-3 rounded-xl border transition-all duration-200 flex flex-col justify-between gap-2 ${
+          isActive
+            ? 'step-active'
+            : 'border-gray-800 bg-[#0b0f17]/70 hover:border-gray-600 hover:bg-gray-800/40'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="font-mono text-xs ${isActive ? 'text-[#00e5ff]' : 'text-gray-500'}">STEP 0${step.id}</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono border ${step.tierClass}">${step.tier}</span>
+          </div>
+          <div class="text-sm font-medium ${isActive ? 'text-white' : 'text-gray-300'}">${step.shortTitle}</div>
+        `;
+        btn.addEventListener('click', () => {
+          activeStepId = step.id;
+          renderStepper();
+          renderStepDetail();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderStepDetail() {
+      const step = STEPS.find((s) => s.id === activeStepId);
+      const panel = document.getElementById('step-detail-panel');
+
+      const bulletsHtml = step.bullets.map((b) => `
+        <div class="p-3 rounded-lg bg-[#111827]/90 border border-gray-800/90 space-y-1">
+          <div class="text-xs font-mono uppercase tracking-wider text-[#00e5ff]">${b.label}</div>
+          <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">${b.text}</p>
+        </div>
+      `).join('');
+
+      panel.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <h3 class="text-base sm:text-lg font-semibold text-white">${step.title}</h3>
+          <span class="self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-mono border ${step.tierClass}">
+            Primary Tier: ${step.tier}
+          </span>
+        </div>
+        <p class="text-sm text-gray-400 mb-4 leading-relaxed">${step.summary}</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-${step.bullets.length === 3 ? '3' : '2'} gap-3 mb-4">
+          ${bulletsHtml}
+        </div>
+        <div class="text-xs font-mono text-[#ffab00] bg-[#ffab00]/10 border border-[#ffab00]/25 rounded-lg px-3 py-2">
+          <strong class="uppercase tracking-wider">Audit Guardrail:</strong> <span class="text-gray-200 font-sans">${step.guardrail}</span>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 2. RUN SHEET COLLAPSIBLE
+     *************************************************************************/
+    const runSheetToggle = document.getElementById('run-sheet-toggle');
+    const runSheetContent = document.getElementById('run-sheet-content');
+    const runSheetChevron = document.getElementById('run-sheet-chevron');
+
+    runSheetToggle.addEventListener('click', () => {
+      const isHidden = runSheetContent.classList.toggle('hidden');
+      runSheetChevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+    });
+
+    /*************************************************************************
+     * 3. LIVE CANVAS SIMULATIONS (FEIGENBAUM SPIRAL ↔ KERR BLACK HOLE)
+     *************************************************************************/
+    const feigCanvas = document.getElementById('feigenbaum-canvas');
+    const feigCtx = feigCanvas.getContext('2d');
+    const kerrCanvas = document.getElementById('kerr-canvas');
+    const kerrCtx = kerrCanvas.getContext('2d');
+
+    const forcingSlider = document.getElementById('forcing-slider');
+    const forcingVal = document.getElementById('forcing-val');
+    const feigRReadout = document.getElementById('feig-r-readout');
+    const feigRegimeLabel = document.getElementById('feig-regime-label');
+
+    const spinSlider = document.getElementById('spin-slider');
+    const spinVal = document.getElementById('spin-val');
+    const kerrRhReadout = document.getElementById('kerr-rh-readout');
+    const kerrSrReadout = document.getElementById('kerr-sr-readout');
+
+    const togglePlayBtn = document.getElementById('toggle-play-btn');
+    const resetSimBtn = document.getElementById('reset-sim-btn');
+
+    let isPlaying = true;
+    let simTime = 0;
+
+    function resizeCanvasToContainer(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: rect.width, h: rect.height };
+    }
+
+    let feigSize = { w: 400, h: 300 };
+    let kerrSize = { w: 400, h: 300 };
+
+    function handleResize() {
+      feigSize = resizeCanvasToContainer(feigCanvas);
+      kerrSize = resizeCanvasToContainer(kerrCanvas);
+    }
+
+    function getRegimeLabel(r) {
+      if (r < 3.0) return 'Steady (Period-1)';
+      if (r < 3.449) return 'Period-2';
+      if (r < 3.544) return 'Period-4';
+      if (r < 3.569) return 'Period-8+ Cascade';
+      return 'Chaotic Band';
+    }
+
+    // Update UI readouts when sliders move
+    function updateReadouts() {
+      const r = parseFloat(forcingSlider.value);
+      forcingVal.textContent = r.toFixed(2);
+      feigRReadout.textContent = r.toFixed(2);
+      feigRegimeLabel.textContent = getRegimeLabel(r);
+
+      const a = parseFloat(spinSlider.value);
+      spinVal.textContent = a.toFixed(2);
+      const rPlus = 1 + Math.sqrt(Math.max(0, 1 - a * a));
+      kerrRhReadout.textContent = rPlus.toFixed(2);
+      if (a < 0.05) {
+        kerrSrReadout.textContent = 'Inactive';
+        kerrSrReadout.className = 'text-gray-400';
+      } else {
+        kerrSrReadout.textContent = 'Active';
+        kerrSrReadout.className = 'text-[#00e676]';
+      }
+    }
+
+    forcingSlider.addEventListener('input', updateReadouts);
+    spinSlider.addEventListener('input', updateReadouts);
+
+    togglePlayBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      togglePlayBtn.textContent = isPlaying ? 'Pause Sim' : 'Resume Sim';
+    });
+
+    resetSimBtn.addEventListener('click', () => {
+      forcingSlider.value = '3.48';
+      spinSlider.value = '0.80';
+      updateReadouts();
+    });
+
+    // Draw Left Canvas: Feigenbaum Bifurcation Background + Driven Spiral Orbit
+    function drawFeigenbaum(r, t) {
+      const { w, h } = feigSize;
+      feigCtx.clearRect(0, 0, w, h);
+
+      // Subtle dark grid
+      feigCtx.strokeStyle = 'rgba(0, 229, 255, 0.05)';
+      feigCtx.lineWidth = 1;
+      for (let x = 0; x < w; x += 36) {
+        feigCtx.beginPath(); feigCtx.moveTo(x, 0); feigCtx.lineTo(x, h); feigCtx.stroke();
+      }
+      for (let y = 0; y < h; y += 36) {
+        feigCtx.beginPath(); feigCtx.moveTo(0, y); feigCtx.lineTo(w, y); feigCtx.stroke();
+      }
+
+      // 1) Compact bifurcation strip along the bottom
+      const plotTop = h * 0.62;
+      const plotH = h * 0.32;
+      const rMin = 2.8, rMax = 4.0;
+
+      feigCtx.fillStyle = 'rgba(0, 229, 255, 0.25)';
+      for (let px = 0; px < w; px += 2) {
+        const rp = rMin + (px / w) * (rMax - rMin);
+        let x = 0.5;
+        for (let i = 0; i < 60; i++) x = rp * x * (1 - x);
+        for (let i = 0; i < 18; i++) {
+          x = rp * x * (1 - x);
+          const py = plotTop + (1 - x) * plotH;
+          feigCtx.fillRect(px, py, 1.5, 1.5);
+        }
+      }
+
+      // Current r vertical marker line
+      const markerX = ((r - rMin) / (rMax - rMin)) * w;
+      feigCtx.strokeStyle = '#ffab00';
+      feigCtx.lineWidth = 1.5;
+      feigCtx.setLineDash([4, 4]);
+      feigCtx.beginPath();
+      feigCtx.moveTo(markerX, plotTop - 8);
+      feigCtx.lineTo(markerX, plotTop + plotH + 4);
+      feigCtx.stroke();
+      feigCtx.setLineDash([]);
+
+      // 2) Driven Spiral / Vortex Attractor in upper center
+      const cx = w * 0.52;
+      const cy = h * 0.35;
+      const baseR = Math.min(w, h) * 0.23;
+
+      // Compute logistic orbit samples for visual modulation
+      let x = 0.41;
+      for (let i = 0; i < 80; i++) x = r * x * (1 - x);
+      const orbit = [];
+      for (let i = 0; i < 32; i++) {
+        x = r * x * (1 - x);
+        orbit.push(x);
+      }
+
+      // Draw spiral arms modulated by logistic map bifurcation
+      const arms = r < 3.0 ? 1 : r < 3.45 ? 2 : r < 3.55 ? 4 : 6;
+      for (let a = 0; a < arms; a++) {
+        const phase = (a / arms) * Math.PI * 2 + t * 0.85;
+        feigCtx.beginPath();
+        for (let i = 0; i < 90; i++) {
+          const frac = i / 89;
+          const mod = (orbit[i % orbit.length] - 0.5) * (r > 3.55 ? 18 : 10);
+          const rad = frac * baseR + mod * frac;
+          const angle = phase + frac * Math.PI * (2.6 + (r - 2.8) * 1.4);
+          const px = cx + Math.cos(angle) * rad;
+          const py = cy + Math.sin(angle) * rad;
+          if (i === 0) feigCtx.moveTo(px, py);
+          else feigCtx.lineTo(px, py);
+        }
+        feigCtx.strokeStyle = a % 2 === 0 ? 'rgba(0, 229, 255, 0.82)' : 'rgba(0, 230, 118, 0.58)';
+        feigCtx.lineWidth = 1.6;
+        feigCtx.stroke();
+      }
+
+      // Bright orbit nodes representing bifurcated states
+      const uniquePts = orbit.slice(0, r < 3.0 ? 1 : r < 3.45 ? 2 : r < 3.55 ? 4 : 12);
+      uniquePts.forEach((val, idx) => {
+        const angle = t * 1.2 + idx * ((Math.PI * 2) / uniquePts.length);
+        const rad = baseR * (0.35 + val * 0.65);
+        const px = cx + Math.cos(angle) * rad;
+        const py = cy + Math.sin(angle) * rad;
+        feigCtx.beginPath();
+        feigCtx.arc(px, py, 3.2, 0, Math.PI * 2);
+        feigCtx.fillStyle = '#00e5ff';
+        feigCtx.shadowColor = '#00e5ff';
+        feigCtx.shadowBlur = 10;
+        feigCtx.fill();
+        feigCtx.shadowBlur = 0;
+      });
+    }
+
+    // Draw Right Canvas: Kerr Black Hole Cross-Section
+    function drawKerr(a, t) {
+      const { w, h } = kerrSize;
+      kerrCtx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const scale = Math.min(w, h) * 0.145;
+
+      // Normalized radii: r_plus = 1 + sqrt(1 - a^2)
+      const rPlus = 1 + Math.sqrt(Math.max(0, 1 - a * a));
+      const rH = rPlus * scale * 0.62;
+      const rErgoEq = 2.0 * scale * 0.62; // equatorial static limit = 2M
+      const rErgoPolar = rH; // touches horizon at poles
+
+      // 1) Frame-dragging streamlines (spiraling inward/around spin axis)
+      const streamCount = 12;
+      for (let i = 0; i < streamCount; i++) {
+        const baseAngle = (i / streamCount) * Math.PI * 2;
+        kerrCtx.beginPath();
+        for (let s = 0; s < 65; s++) {
+          const frac = s / 64;
+          const rad = rErgoEq * 2.15 * (1 - frac * 0.72) + rH * 0.15;
+          const twist = a * 2.8 * (1 / (0.35 + frac));
+          const angle = baseAngle + twist * frac * 0.45 + t * (0.4 + a * 0.9);
+          const px = cx + Math.cos(angle) * rad;
+          const py = cy + Math.sin(angle) * rad * 0.88;
+          if (s === 0) kerrCtx.moveTo(px, py);
+          else kerrCtx.lineTo(px, py);
+        }
+        kerrCtx.strokeStyle = `rgba(0, 229, 255, ${0.14 + a * 0.24})`;
+        kerrCtx.lineWidth = 1.25;
+        kerrCtx.stroke();
+      }
+
+      // 2) Ergosphere outer boundary (oblate ellipse flattening with spin a)
+      const ergoGrad = kerrCtx.createRadialGradient(cx, cy, rH, cx, cy, rErgoEq);
+      ergoGrad.addColorStop(0, 'rgba(255, 171, 0, 0.26)');
+      ergoGrad.addColorStop(1, 'rgba(255, 171, 0, 0.04)');
+
+      kerrCtx.save();
+      kerrCtx.beginPath();
+      kerrCtx.ellipse(cx, cy, rErgoEq, rErgoPolar + (rErgoEq - rErgoPolar) * 0.18, 0, 0, Math.PI * 2);
+      kerrCtx.fillStyle = ergoGrad;
+      kerrCtx.fill();
+      kerrCtx.strokeStyle = 'rgba(255, 171, 0, 0.85)';
+      kerrCtx.lineWidth = 1.8;
+      kerrCtx.setLineDash([5, 4]);
+      kerrCtx.stroke();
+      kerrCtx.setLineDash([]);
+      kerrCtx.restore();
+
+      // 3) Wave Superradiance Scattering (amplified outgoing emerald wave when a > 0.05)
+      if (a > 0.05) {
+        const wavePhase = (t * 0.85) % 1;
+        const maxWaveR = rErgoEq * 2.15;
+
+        // Incoming wave packet (cyan, subtle)
+        const inR = maxWaveR * (1 - wavePhase * 0.65);
+        kerrCtx.beginPath();
+        kerrCtx.arc(cx, cy, inR, Math.PI * 0.78, Math.PI * 1.22);
+        kerrCtx.strokeStyle = `rgba(0, 229, 255, ${(1 - wavePhase) * 0.65})`;
+        kerrCtx.lineWidth = 2;
+        kerrCtx.stroke();
+
+        // Outgoing amplified wave (emerald, thicker with spin a)
+        const outR = rErgoEq + wavePhase * (maxWaveR - rErgoEq);
+        kerrCtx.beginPath();
+        kerrCtx.arc(cx, cy, outR, -Math.PI * 0.28, Math.PI * 0.28);
+        kerrCtx.strokeStyle = `rgba(0, 230, 118, ${(1 - wavePhase) * (0.45 + a * 0.5)})`;
+        kerrCtx.lineWidth = 1.8 + a * 2.2;
+        kerrCtx.stroke();
+      }
+
+      // 4) Event Horizon (black core with subtle rim glow)
+      kerrCtx.beginPath();
+      kerrCtx.arc(cx, cy, rH, 0, Math.PI * 2);
+      kerrCtx.fillStyle = '#030508';
+      kerrCtx.fill();
+      kerrCtx.strokeStyle = '#ffab00';
+      kerrCtx.lineWidth = 1.5;
+      kerrCtx.shadowColor = '#ffab00';
+      kerrCtx.shadowBlur = 14;
+      kerrCtx.stroke();
+      kerrCtx.shadowBlur = 0;
+
+      // 5) Spin axis indicator
+      kerrCtx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      kerrCtx.lineWidth = 1;
+      kerrCtx.beginPath();
+      kerrCtx.moveTo(cx, cy - rErgoEq * 1.4);
+      kerrCtx.lineTo(cx, cy + rErgoEq * 1.4);
+      kerrCtx.stroke();
+    }
+
+    function animate() {
+      if (isPlaying) simTime += 0.016;
+      const r = parseFloat(forcingSlider.value);
+      const a = parseFloat(spinSlider.value);
+      drawFeigenbaum(r, simTime);
+      drawKerr(a, simTime);
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('load', () => {
+      renderStepper();
+      renderStepDetail();
+      updateReadouts();
+      handleResize();
+      animate();
+    });
+  </script>
+</body>
+</html>
