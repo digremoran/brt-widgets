@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The 5-Step AI-Assisted Discovery Workflow: Rubidium Superposition ↔ Gravity (Wheeler &amp; ER=EPR)</title>
+  <style>
+    /* =====================================================================
+       RESET & OBSIDIAN DARK LABORATORY THEME
+       Zero external dependencies — safe for GitHub Pages & Blogger iframes
+       ===================================================================== */
+    :root {
+      --bg: #0b0e14;
+      --card: #131822;
+      --card-elevated: #0f141d;
+      --border: #2a3140;
+      --border-soft: #1e2430;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #38bdf8;
+      --amber: #fbbf24;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.06), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(251, 191, 36, 0.04), transparent 36%),
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* =====================================================================
+       1. HEADER
+       ===================================================================== */
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+      animation: pulse 2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+
+    .tier-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text);
+      background: rgba(15, 20, 29, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .dot-emerald { color: var(--emerald); }
+    .dot-cyan { color: var(--cyan); }
+    .dot-amber { color: var(--amber); }
+    .dot-rose { color: var(--rose); }
+
+    h1 {
+      font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       2. CLICKABLE 5-STEP STEPPER
+       ===================================================================== */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .stepper-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .stepper-grid .step-btn:last-child {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .stepper-grid {
+        grid-template-columns: 1fr;
+      }
+      .stepper-grid .step-btn:last-child {
+        grid-column: span 1;
+      }
+    }
+
+    .step-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      cursor: pointer;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .step-btn:hover {
+      border-color: #475569;
+      background: #161d29;
+    }
+
+    .step-btn.active {
+      border-color: var(--cyan);
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.14), rgba(15, 20, 29, 0.96));
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.14);
+    }
+
+    .step-btn.active[data-accent="emerald"] {
+      border-color: var(--emerald);
+      background: linear-gradient(145deg, rgba(52, 211, 153, 0.14), rgba(15, 20, 29, 0.96));
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.14);
+    }
+
+    .step-btn.active[data-accent="rose"] {
+      border-color: var(--rose);
+      background: linear-gradient(145deg, rgba(251, 113, 133, 0.14), rgba(15, 20, 29, 0.96));
+      box-shadow: 0 0 16px rgba(251, 113, 133, 0.14);
+    }
+
+    .step-btn.active[data-accent="amber"] {
+      border-color: var(--amber);
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.14), rgba(15, 20, 29, 0.96));
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.14);
+    }
+
+    .step-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    .step-btn.active .step-num {
+      color: #f8fafc;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge-observed {
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+    .badge-analogous {
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .badge-kill {
+      color: var(--rose);
+      background: rgba(251, 113, 133, 0.12);
+      border-color: rgba(251, 113, 133, 0.35);
+    }
+    .badge-open {
+      color: var(--amber);
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+    .badge-published {
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .step-title-short {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Detail Panel */
+    .detail-box {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .detail-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .detail-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .detail-takeaway {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    .seam-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .seam-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .seam-card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .seam-card h4 {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 5px;
+    }
+
+    .seam-card.holds h4 { color: var(--emerald); }
+    .seam-card.seam h4 { color: var(--amber); }
+
+    .seam-card p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* =====================================================================
+       3. LIVE INTERFEROMETER CANVAS & PHASE READOUT
+       ===================================================================== */
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .sim-title-group h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .sim-title-group p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .toggle-btn {
+      appearance: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--amber);
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 8px;
+      padding: 7px 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .toggle-btn:hover {
+      background: rgba(251, 191, 36, 0.14);
+    }
+
+    .toggle-btn.active {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: var(--amber);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.2);
+    }
+
+    .toggle-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid var(--amber);
+      background: transparent;
+    }
+
+    .toggle-btn.active .toggle-indicator {
+      background: var(--amber);
+      box-shadow: 0 0 6px var(--amber);
+    }
+
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 820px) {
+      .sim-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-shell {
+      background: #080b10;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      position: relative;
+      height: 290px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .canvas-shell canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-legend {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(11, 14, 20, 0.85);
+      border: 1px solid var(--border-soft);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 2px;
+      display: inline-block;
+    }
+
+    .swatch-dashed {
+      width: 12px;
+      height: 0;
+      border-top: 2px dashed var(--cyan);
+      display: inline-block;
+    }
+
+    /* Phase Readout Column */
+    .readout-panel {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .readout-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .metric-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--cyan);
+      line-height: 1.2;
+    }
+
+    .fringe-state {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--emerald);
+      white-space: nowrap;
+    }
+
+    .wave-shell {
+      width: 100%;
+      height: 118px;
+      background: #080b10;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .wave-shell canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .regime-strip {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: 7px;
+      padding: 7px 9px;
+      line-height: 1.4;
+    }
+
+    .regime-strip.open-overlay {
+      color: var(--amber);
+      background: rgba(251, 191, 36, 0.08);
+      border-color: rgba(251, 191, 36, 0.3);
+    }
+
+    /* Sliders */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    @media (max-width: 640px) {
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .slider-header label {
+      color: var(--text);
+    }
+
+    .slider-val {
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1f2937;
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1f2937;
+    }
+
+    input[type="range"].cyan-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -5px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+    }
+
+    input[type="range"].amber-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -5px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
+    }
+
+    input[type="range"].cyan-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+    }
+
+    input[type="range"].amber-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-dim);
+    }
+
+    /* =====================================================================
+       4. COLLAPSIBLE ONE-PAGE RUN SHEET
+       ===================================================================== */
+    details.run-sheet {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    details.run-sheet summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #f1f5f9;
+      user-select: none;
+      transition: background 0.2s ease;
+    }
+
+    details.run-sheet summary:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    details.run-sheet summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .summary-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .chevron {
+      display: inline-block;
+      transition: transform 0.2s ease;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    details.run-sheet[open] .chevron {
+      transform: rotate(180deg);
+    }
+
+    .sheet-body {
+      border-top: 1px solid var(--border);
+      background: var(--card-elevated);
+      padding: 14px 18px 18px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .sheet-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sheet-item {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 11px 13px;
+    }
+
+    .sheet-item h4 {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 5px;
+    }
+
+    .sheet-item p {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      padding: 4px 0 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+
+    <!-- 1. HEADER -->
+    <header class="header">
+      <div class="header-top">
+        <div class="brand-tag">
+          <span class="pulse-dot"></span>
+          Beyond Real Time · Human/AI Workbench
+        </div>
+        <div class="tier-pill">
+          <span>Tiered Audit:</span>
+          <span class="dot-emerald">Observed</span> ·
+          <span class="dot-cyan">Analogous</span> ·
+          <span class="dot-amber">Open</span>
+        </div>
+      </div>
+      <h1>The 5-Step AI-Assisted Discovery Workflow: Rubidium Superposition ↔ Gravity (Wheeler &amp; ER=EPR)</h1>
+      <p class="subtitle">Showing the seams between classical gravity on quantum matter vs. quantized spacetime.</p>
+    </header>
+
+    <!-- 2. CLICKABLE 5-STEP STEPPER -->
+    <section class="panel" aria-label="Five-step discovery audit">
+      <div class="section-label">
+        <span>1. Interactive 5-Step Audit Stepper</span>
+        <span style="color: var(--text-dim); text-transform: none; letter-spacing: 0;">Select any step to inspect the seam</span>
+      </div>
+
+      <div id="stepper-grid" class="stepper-grid"></div>
+      <div id="detail-box" class="detail-box"></div>
+    </section>
+
+    <!-- 3. LIVE INTERACTIVE HTML5 CANVAS SIMULATION -->
+    <section class="panel" aria-label="Rubidium Atom Interferometer Simulation">
+      <div class="sim-toolbar">
+        <div class="sim-title-group">
+          <h2>2. Rubidium Atom Interferometer &amp; Gravitational Phase</h2>
+          <p>Visualizing a dual-path spatial superposition splitting across a magnetic trap and ballistic free fall.</p>
+        </div>
+        <button id="toggle-bmv" type="button" class="toggle-btn" aria-pressed="false">
+          <span class="toggle-indicator"></span>
+          <span>Show Two-Mass Quantum Gravity Proposal (Open)</span>
+        </button>
+      </div>
+
+      <div class="sim-layout">
+        <!-- Main Dual-Path Interferometer Canvas -->
+        <div class="canvas-shell">
+          <canvas id="interferometer-canvas"></canvas>
+          <div class="canvas-legend">
+            <span class="legend-item"><span class="swatch-dashed"></span>Upper: Magnetic Trap</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--amber);"></span>Lower: Free Fall (g)</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--emerald);"></span>Detector</span>
+          </div>
+        </div>
+
+        <!-- Live Interference Fringe & Phase Readout -->
+        <div class="readout-panel">
+          <div class="readout-top">
+            <div>
+              <div class="metric-label">Gravitational Phase Shift (Δφ)</div>
+              <div id="phase-readout" class="metric-value">0.00 rad</div>
+            </div>
+            <div id="fringe-badge" class="fringe-state">Constructive</div>
+          </div>
+
+          <div class="wave-shell">
+            <canvas id="fringe-canvas"></canvas>
+          </div>
+
+          <div id="regime-strip" class="regime-strip">
+            Semi-classical regime: Classical g shifts quantum φ
+          </div>
+        </div>
+      </div>
+
+      <!-- Sliders -->
+      <div class="controls-grid">
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="dt-slider">Separation / Time in Superposition (Δt)</label>
+            <span id="dt-val" class="slider-val" style="color: var(--cyan);">1.20 s</span>
+          </div>
+          <input id="dt-slider" class="cyan-slider" type="range" min="0.2" max="2.5" step="0.05" value="1.2" />
+          <div class="slider-ticks">
+            <span>0.2 s (Short)</span>
+            <span>1.2 s (Mid)</span>
+            <span>2.5 s (Long)</span>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="g-slider">Gravitational Gradient (g)</label>
+            <span id="g-val" class="slider-val" style="color: var(--amber);">9.81 m/s²</span>
+          </div>
+          <input id="g-slider" class="amber-slider" type="range" min="0" max="18" step="0.1" value="9.8" />
+          <div class="slider-ticks">
+            <span>0.0 (Free space)</span>
+            <span>9.8 (Earth g)</span>
+            <span>18.0 (Strong)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. COLLAPSIBLE ONE-PAGE RUN SHEET -->
+    <details class="run-sheet">
+      <summary>
+        <span class="summary-left">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); display: inline-block;"></span>
+          <span>One-Page Run Sheet — Rubidium Superposition ↔ Gravity</span>
+        </span>
+        <span class="chevron">▼</span>
+      </summary>
+      <div class="sheet-body">
+        <div class="sheet-item">
+          <h4 style="color: var(--cyan);">Claim (1 sentence)</h4>
+          <p>Supercooled rubidium atom interferometry demonstrates that Earth’s classical gravitational potential produces a measurable phase shift across a single atom’s spatial superposition, creating a real lab bridge without yet proving quantized spacetime or ER=EPR.</p>
+        </div>
+        <div class="sheet-item">
+          <h4 style="color: var(--emerald);">Mechanism vs. Motif</h4>
+          <p>The physical mechanism is a gravitational phase / proper-time difference accumulated between a magnetically trapped branch and a free-falling branch; the Schrödinger’s Cat &amp; skeleton shadow image is the complementarity motif.</p>
+        </div>
+        <div class="sheet-item">
+          <h4 style="color: var(--rose);">Failure Mode</h4>
+          <p>Conflating a semi-classical result (quantum matter feeling classical gravity) with proof that gravity itself is quantized, mediates entanglement between two masses, or confirms Wheeler’s “It from Bit” / ER=EPR conjecture.</p>
+        </div>
+        <div class="sheet-item">
+          <h4 style="color: var(--amber);">Next Check</h4>
+          <p>Track next-generation two-mass entanglement protocols (Bose–Marletto–Vedral style setups) where two superposed masses interact solely through gravity, checking decoherence bounds before upgrading the claim tier.</p>
+        </div>
+      </div>
+    </details>
+
+    <div class="footer-note">
+      Beyond Real Time · Transparent Workbench · Self-Contained Interactive HTML5 Simulation
+    </div>
+
+  </main>
+
+  <script>
+    (function () {
+      /* =================================================================
+         1. FIVE-STEP AUDIT DATA & INTERACTIVE STEPPER
+         ================================================================= */
+      const STEPS = [
+        {
+          id: 1,
+          shortTitle: "Anchor (Trace)",
+          title: "1. Anchor (Trace) — Rubidium Atom Interferometer",
+          badge: "OBSERVED",
+          badgeClass: "badge-observed",
+          accent: "emerald",
+          takeaway: "Supercooled rubidium atoms split into a spatial superposition; one branch is suspended in a magnetic field while the other enters ballistic free fall. When recombined, the wavefunctions reveal a gravitational phase shift (Vlatko Vedral / Oxford co-authored work).",
+          holds: "Matter waves clearly feel Earth’s classical gravitational field, accumulating a measurable phase difference when branches follow different heights and proper times.",
+          seam: "This tracks a single quantum system moving through a background classical field—it does not yet isolate the gravitational field of the atom itself."
+        },
+        {
+          id: 2,
+          shortTitle: "Map (Rhyme)",
+          title: "2. Map (Rhyme) — Complementarity & Relational Geometry",
+          badge: "ANALOGOUS",
+          badgeClass: "badge-analogous",
+          accent: "cyan",
+          takeaway: "The “Schrödinger’s Cat & Skeleton Shadow” motif captures complementarity: the same underlying quantum system presents distinct states depending on how it couples to its environment/potential. This echoes John Wheeler’s relational “It from Bit” and the ER=EPR intuition linking geometry and entanglement.",
+          holds: "Visual and conceptual rhymes help frame how state, measurement, and spacetime coupling co-evolve rather than sitting in separate silos.",
+          seam: "A poetic or structural echo between a cat’s shadow and relational spacetime is a map-level heuristic, not a mathematical proof of ER=EPR."
+        },
+        {
+          id: 3,
+          shortTitle: "Adversarial Check",
+          title: "3. Adversarial Check (Kill-Switch) — Semi-Classical Limit",
+          badge: "KILL-SWITCH",
+          badgeClass: "badge-kill",
+          accent: "rose",
+          takeaway: "Classical gravity shifting a quantum phase (a semi-classical bridge) does NOT prove gravity itself is quantized or that it mediates entanglement between two masses. Visual similarity or phase shifts do not confirm ER=EPR.",
+          holds: "Running the kill-switch prevents over-claiming: it cleanly separates established matter-wave phase shifts from speculative quantum-gravity mechanisms.",
+          seam: "If an argument requires claiming this single-atom result verifies gravitons or wormholes, the claim breaks immediately."
+        },
+        {
+          id: 4,
+          shortTitle: "Proxy Test",
+          title: "4. Proxy Test — Cheapest Next Lab Check",
+          badge: "OPEN",
+          badgeClass: "badge-open",
+          accent: "amber",
+          takeaway: "Separate single-atom phase shifts (matter in a classical field) from two-mass entanglement protocols (Vedral / Bose–Marletto–Vedral style proposals where two superposed masses interact solely via gravity). Check decoherence bounds first.",
+          holds: "Testing whether gravity can entangle two masses provides a direct, falsifiable experimental criterion for non-classicality in the gravitational sector.",
+          seam: "Thermal noise, Casimir forces, and environmental decoherence remain formidable engineering hurdles before a clean two-mass signal can be read out."
+        },
+        {
+          id: 5,
+          shortTitle: "Publish (Seams)",
+          title: "5. Publish (Seams Showing) — Tiered Workbench Log",
+          badge: "PUBLISHED",
+          badgeClass: "badge-published",
+          accent: "emerald",
+          takeaway: "Log the rubidium result as a real step toward watching gravity and quantum mechanics interact in the lab, while keeping ER=EPR and Wheeler’s full informational universe clearly tagged as Open hypotheses rather than proven theorems.",
+          holds: "Readers get both the bold synthesis and the exact epistemic boundary—turning a blog post into a trustworthy, living research note.",
+          seam: "Never flatten Observed, Analogous, and Open tags into a single headline claim."
+        }
+      ];
+
+      let activeStep = 1;
+      const stepperGrid = document.getElementById("stepper-grid");
+      const detailBox = document.getElementById("detail-box");
+
+      function renderStepper() {
+        stepperGrid.innerHTML = "";
+        STEPS.forEach((step) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "step-btn" + (step.id === activeStep ? " active" : "");
+          btn.setAttribute("data-accent", step.accent);
+          btn.innerHTML = `
+            <div class="step-meta">
+              <span class="step-num">0${step.id}</span>
+              <span class="badge ${step.badgeClass}">${step.badge}</span>
+            </div>
+            <div class="step-title-short">${step.shortTitle}</div>
+          `;
+          btn.addEventListener("click", () => {
+            activeStep = step.id;
+            renderStepper();
+            renderDetail();
+          });
+          stepperGrid.appendChild(btn);
+        });
+      }
+
+      function renderDetail() {
+        const s = STEPS.find((item) => item.id === activeStep);
+        detailBox.innerHTML = `
+          <div class="detail-header">
+            <div class="detail-title">${s.title}</div>
+            <span class="badge ${s.badgeClass}">${s.badge}</span>
+          </div>
+          <p class="detail-takeaway">${s.takeaway}</p>
+          <div class="seam-grid">
+            <div class="seam-card holds">
+              <h4>What Holds</h4>
+              <p>${s.holds}</p>
+            </div>
+            <div class="seam-card seam">
+              <h4>Where the Seam Is</h4>
+              <p>${s.seam}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      /* =================================================================
+         2. LIVE INTERFEROMETER & PHASE READOUT CANVAS
+         ================================================================= */
+      const intCanvas = document.getElementById("interferometer-canvas");
+      const intCtx = intCanvas.getContext("2d");
+      const waveCanvas = document.getElementById("fringe-canvas");
+      const waveCtx = waveCanvas.getContext("2d");
+
+      const dtSlider = document.getElementById("dt-slider");
+      const gSlider = document.getElementById("g-slider");
+      const dtVal = document.getElementById("dt-val");
+      const gVal = document.getElementById("g-val");
+      const phaseReadout = document.getElementById("phase-readout");
+      const fringeBadge = document.getElementById("fringe-badge");
+      const toggleBmvBtn = document.getElementById("toggle-bmv");
+      const regimeStrip = document.getElementById("regime-strip");
+
+      let showTwoMass = false;
+      let intSize = { w: 560, h: 290 };
+      let waveSize = { w: 320, h: 118 };
+      let time = 0;
+
+      function fitCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(10, Math.floor(rect.width));
+        const h = Math.max(10, Math.floor(rect.height));
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w, h };
+      }
+
+      function handleResize() {
+        intSize = fitCanvas(intCanvas);
+        waveSize = fitCanvas(waveCanvas);
+      }
+
+      function computePhase(dt, g) {
+        // Scaled pedagogical gravitational phase shift: Δφ ∝ g * Δt^2
+        return 0.42 * g * dt * dt * 0.35;
+      }
+
+      function updateUI() {
+        const dt = parseFloat(dtSlider.value);
+        const g = parseFloat(gSlider.value);
+        dtVal.textContent = dt.toFixed(2) + " s";
+        gVal.textContent = g.toFixed(2) + " m/s²";
+
+        const phi = computePhase(dt, g);
+        phaseReadout.textContent = phi.toFixed(2) + " rad";
+
+        const vis = Math.cos(phi);
+        if (vis > 0.35) {
+          fringeBadge.textContent = "Constructive";
+          fringeBadge.style.color = "var(--emerald)";
+          fringeBadge.style.borderColor = "rgba(52, 211, 153, 0.4)";
+        } else if (vis < -0.35) {
+          fringeBadge.textContent = "Destructive";
+          fringeBadge.style.color = "var(--rose)";
+          fringeBadge.style.borderColor = "rgba(251, 113, 133, 0.4)";
+        } else {
+          fringeBadge.textContent = "Quadrature";
+          fringeBadge.style.color = "var(--amber)";
+          fringeBadge.style.borderColor = "rgba(251, 191, 36, 0.4)";
+        }
+      }
+
+      toggleBmvBtn.addEventListener("click", () => {
+        showTwoMass = !showTwoMass;
+        toggleBmvBtn.classList.toggle("active", showTwoMass);
+        toggleBmvBtn.setAttribute("aria-pressed", String(showTwoMass));
+        if (showTwoMass) {
+          regimeStrip.textContent = "Open proposal overlay: Two superposed masses coupling solely via gravity (BMV-style)";
+          regimeStrip.classList.add("open-overlay");
+        } else {
+          regimeStrip.textContent = "Semi-classical regime: Classical g shifts quantum φ";
+          regimeStrip.classList.remove("open-overlay");
+        }
+      });
+
+      dtSlider.addEventListener("input", updateUI);
+      gSlider.addEventListener("input", updateUI);
+      window.addEventListener("resize", handleResize);
+
+      function drawInterferometer(dt, g, phi, t) {
+        const { w, h } = intSize;
+        intCtx.clearRect(0, 0, w, h);
+
+        // Background grid
+        intCtx.strokeStyle = "rgba(56, 189, 248, 0.045)";
+        intCtx.lineWidth = 1;
+        for (let x = 0; x < w; x += 34) {
+          intCtx.beginPath(); intCtx.moveTo(x, 0); intCtx.lineTo(x, h); intCtx.stroke();
+        }
+        for (let y = 0; y < h; y += 34) {
+          intCtx.beginPath(); intCtx.moveTo(0, y); intCtx.lineTo(w, y); intCtx.stroke();
+        }
+
+        const midY = h * 0.46;
+        const startX = w * 0.05;
+        const splitX = w * 0.21;
+        const recombX = w * 0.79;
+        const detX = w * 0.90;
+
+        // Branch separation scaled by Δt
+        const sep = Math.min(h * 0.22, (dt / 2.5) * (h * 0.21) + 14);
+        const upperY = midY - sep * 0.58;
+        // Free-fall arc depth scaled by g and Δt
+        const fallSag = (g / 18) * (dt / 2.5) * (h * 0.24);
+
+        // Optional Open Proposal Overlay: Two-Mass Quantum Gravity (BMV-style)
+        if (showTwoMass) {
+          intCtx.save();
+          const m2Offset = 28;
+          intCtx.strokeStyle = "rgba(251, 191, 36, 0.28)";
+          intCtx.lineWidth = 1.5;
+          intCtx.setLineDash([4, 4]);
+          // Second superposed mass channel faintly drawn below
+          intCtx.beginPath();
+          intCtx.moveTo(splitX, midY + sep * 0.9 + m2Offset);
+          intCtx.quadraticCurveTo((splitX + recombX) * 0.5, midY + sep * 0.9 + m2Offset + 18, recombX, midY + sep * 0.9 + m2Offset * 0.55);
+          intCtx.stroke();
+
+          // Entangling gravity interaction arrows
+          intCtx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+          intCtx.setLineDash([2, 3]);
+          const bridgeXs = [0.38, 0.5, 0.62];
+          bridgeXs.forEach((f) => {
+            const bx = splitX + (recombX - splitX) * f;
+            const yTop = midY + sep * 0.22 + fallSag * (4 * f * (1 - f)) * 0.5;
+            const yBot = midY + sep * 0.9 + m2Offset + 10;
+            intCtx.beginPath();
+            intCtx.moveTo(bx, yTop);
+            intCtx.lineTo(bx, yBot);
+            intCtx.stroke();
+          });
+
+          // Label for open overlay
+          intCtx.setLineDash([]);
+          intCtx.fillStyle = "rgba(251, 191, 36, 0.85)";
+          intCtx.font = "10px ui-monospace, SFMono-Regular, monospace";
+          intCtx.fillText("OPEN: Mass 2 Channel (Gravity-Mediated Entanglement?)", splitX + 6, h - 42);
+          intCtx.restore();
+        }
+
+        // Incoming Rubidium wavepacket beam
+        intCtx.strokeStyle = "rgba(226, 232, 240, 0.55)";
+        intCtx.lineWidth = 2;
+        intCtx.beginPath();
+        intCtx.moveTo(startX, midY);
+        intCtx.lineTo(splitX, midY);
+        intCtx.stroke();
+
+        // Splitter & Recombiner vertical ticks
+        intCtx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+        intCtx.lineWidth = 1.5;
+        [splitX, recombX].forEach((bx) => {
+          intCtx.beginPath();
+          intCtx.moveTo(bx, midY - sep - 14);
+          intCtx.lineTo(bx, midY + sep * 0.6 + fallSag + 16);
+          intCtx.stroke();
+        });
+
+        // Upper Branch (Suspended in magnetic trap - dashed cyan field lines)
+        intCtx.save();
+        intCtx.strokeStyle = "rgba(56, 189, 248, 0.42)";
+        intCtx.lineWidth = 1;
+        intCtx.setLineDash([5, 5]);
+        intCtx.beginPath();
+        intCtx.moveTo(splitX + 8, upperY - 12);
+        intCtx.lineTo(recombX - 8, upperY - 12);
+        intCtx.moveTo(splitX + 8, upperY + 12);
+        intCtx.lineTo(recombX - 8, upperY + 12);
+        intCtx.stroke();
+        intCtx.setLineDash([]);
+        intCtx.restore();
+
+        intCtx.strokeStyle = "#38bdf8";
+        intCtx.lineWidth = 2.2;
+        intCtx.beginPath();
+        intCtx.moveTo(splitX, midY);
+        intCtx.lineTo(splitX + 18, upperY);
+        intCtx.lineTo(recombX - 18, upperY);
+        intCtx.lineTo(recombX, midY);
+        intCtx.stroke();
+
+        // Lower Branch (Ballistic free fall arcing downward under g)
+        intCtx.strokeStyle = "#fbbf24";
+        intCtx.lineWidth = 2.2;
+        intCtx.beginPath();
+        intCtx.moveTo(splitX, midY);
+        const ctrlY = midY + sep * 0.6 + fallSag * 1.45;
+        intCtx.quadraticCurveTo((splitX + recombX) * 0.5, ctrlY, recombX, midY);
+        intCtx.stroke();
+
+        // Animated entangled wavepackets moving along both branches
+        const p = (t * 0.34) % 1;
+        let pxU, pyU, pxL, pyL;
+        if (p < 0.16) {
+          const f = p / 0.16;
+          pxU = pxL = startX + (splitX - startX) * f;
+          pyU = pyL = midY;
+        } else if (p < 0.84) {
+          const f = (p - 0.16) / 0.68;
+          pxU = pxL = splitX + (recombX - splitX) * f;
+          // Upper path y
+          if (f < 0.08) pyU = midY + (upperY - midY) * (f / 0.08);
+          else if (f > 0.92) pyU = upperY + (midY - upperY) * ((f - 0.92) / 0.08);
+          else pyU = upperY;
+          // Lower quadratic bezier y
+          const inv = 1 - f;
+          pyL = inv * inv * midY + 2 * inv * f * ctrlY + f * f * midY;
+        } else {
+          const f = (p - 0.84) / 0.16;
+          pxU = pxL = recombX + (detX - recombX) * f;
+          pyU = pyL = midY;
+        }
+
+        // Draw wavepacket glow dots
+        function drawDot(x, y, color) {
+          intCtx.save();
+          intCtx.beginPath();
+          intCtx.arc(x, y, 4.5, 0, Math.PI * 2);
+          intCtx.fillStyle = color;
+          intCtx.shadowColor = color;
+          intCtx.shadowBlur = 12;
+          intCtx.fill();
+          intCtx.restore();
+        }
+        drawDot(pxU, pyU, "#38bdf8");
+        drawDot(pxL, pyL, "#fbbf24");
+
+        // Recombined beam to detector screen
+        intCtx.strokeStyle = "rgba(52, 211, 153, 0.7)";
+        intCtx.lineWidth = 2;
+        intCtx.beginPath();
+        intCtx.moveTo(recombX, midY);
+        intCtx.lineTo(detX, midY);
+        intCtx.stroke();
+
+        // Detector screen with animated interference fringes
+        const detH = Math.min(120, h * 0.44);
+        const detTop = midY - detH / 2;
+        intCtx.fillStyle = "#0f172a";
+        intCtx.fillRect(detX, detTop, 10, detH);
+        intCtx.strokeStyle = "#34d399";
+        intCtx.lineWidth = 1.5;
+        intCtx.strokeRect(detX, detTop, 10, detH);
+
+        for (let i = 0; i < detH; i += 2) {
+          const rel = (i / detH - 0.5) * Math.PI * 4.5;
+          const intensity = 0.5 + 0.5 * Math.cos(rel + phi);
+          intCtx.fillStyle = `rgba(52, 211, 153, ${0.08 + intensity * 0.85})`;
+          intCtx.fillRect(detX + 1, detTop + i, 8, 2);
+        }
+
+        // Labels inside canvas
+        intCtx.fillStyle = "#94a3b8";
+        intCtx.font = "10px ui-monospace, SFMono-Regular, monospace";
+        intCtx.fillText("Rb Beam", startX, midY - 10);
+        intCtx.fillStyle = "#38bdf8";
+        intCtx.fillText("Magnetic Trap (Stationary)", splitX + 16, upperY - 18);
+        intCtx.fillStyle = "#fbbf24";
+        intCtx.fillText(`Free Fall (g = ${g.toFixed(1)})`, (splitX + recombX) * 0.5 - 48, midY + (ctrlY - midY) * 0.55 + 16);
+        intCtx.fillStyle = "#34d399";
+        intCtx.fillText("Detector", detX - 18, detTop - 8);
+      }
+
+      function drawFringeWaves(phi, t) {
+        const { w, h } = waveSize;
+        waveCtx.clearRect(0, 0, w, h);
+
+        const mid = h * 0.5;
+        const amp = h * 0.28;
+
+        // Centerline
+        waveCtx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+        waveCtx.lineWidth = 1;
+        waveCtx.beginPath();
+        waveCtx.moveTo(0, mid);
+        waveCtx.lineTo(w, mid);
+        waveCtx.stroke();
+
+        // Wave 1: Upper branch (cyan)
+        waveCtx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+        waveCtx.lineWidth = 1.6;
+        waveCtx.beginPath();
+        for (let x = 0; x <= w; x += 2) {
+          const theta = (x / w) * Math.PI * 5 - t * 2.2;
+          const y = mid - Math.sin(theta) * amp;
+          if (x === 0) waveCtx.moveTo(x, y);
+          else waveCtx.lineTo(x, y);
+        }
+        waveCtx.stroke();
+
+        // Wave 2: Lower branch (amber, shifted by Δφ)
+        waveCtx.strokeStyle = "rgba(251, 191, 36, 0.85)";
+        waveCtx.lineWidth = 1.6;
+        waveCtx.beginPath();
+        for (let x = 0; x <= w; x += 2) {
+          const theta = (x / w) * Math.PI * 5 - t * 2.2 + phi;
+          const y = mid - Math.sin(theta) * amp;
+          if (x === 0) waveCtx.moveTo(x, y);
+          else waveCtx.lineTo(x, y);
+        }
+        waveCtx.stroke();
+      }
+
+      function loop() {
+        time += 0.016;
+        const dt = parseFloat(dtSlider.value);
+        const g = parseFloat(gSlider.value);
+        const phi = computePhase(dt, g);
+
+        drawInterferometer(dt, g, phi, time);
+        drawFringeWaves(phi, time);
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener("load", () => {
+        renderStepper();
+        renderDetail();
+        updateUI();
+        handleResize();
+        loop();
+      });
+    })();
+  </script>
+</body>
+</html>
